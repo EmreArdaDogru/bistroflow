@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BistroFlow — Menu Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary:       #C8372D;
+      --primary-dark:  #A02820;
+      --primary-light: #F5E8E7;
+      --accent:        #F4A72A;
+      --dark:          #1A1208;
+      --dark2:         #2D2010;
+      --gray:          #6B6560;
+      --gray-light:    #F2EDE8;
+      --white:         #FFFDF9;
+      --success:       #2D7A4F;
+      --sidebar-width: 250px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--gray-light); min-height: 100vh; }
+
+    /* ══════════ SIDEBAR ══════════ */
+    .sidebar { position: fixed; top: 0; left: 0; width: var(--sidebar-width); height: 100vh; background: var(--dark); display: flex; flex-direction: column; z-index: 200; transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+    .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+    .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .brand-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--white); line-height: 1.1; }
+    .brand-sub  { font-size: 0.68rem; color: rgba(255,255,255,0.30); margin-top: 1px; }
+    .sidebar-nav { flex: 1; padding: 14px 10px; overflow-y: auto; scrollbar-width: none; }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+    .nav-section { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; color: rgba(255,255,255,0.22); padding: 14px 10px 4px; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: all 0.2s ease; margin-bottom: 1px; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: var(--white); text-decoration: none; }
+    .nav-item.active { background: var(--primary); color: var(--white); }
+    .nav-icon { font-size: 0.95rem; width: 20px; text-align: center; flex-shrink: 0; }
+    .sidebar-footer { padding: 16px 18px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .ua { width: 34px; height: 34px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: white; flex-shrink: 0; }
+    .un { font-size: 0.82rem; font-weight: 600; color: var(--white); line-height: 1.1; }
+    .ur { font-size: 0.68rem; color: rgba(255,255,255,0.35); margin-top: 1px; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 190; }
+    .sidebar-overlay.show { display: block; }
+
+    /* ══════════ LAYOUT ══════════ */
+    .main-wrapper { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; background: var(--white); border-bottom: 1px solid rgba(26,18,8,0.08); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; z-index: 100; flex-shrink: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .hamburger { display: none; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--dark); padding: 4px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--dark); line-height: 1.1; }
+    .breadcrumb-trail { font-size: 0.72rem; color: var(--gray); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .notif-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--gray-light); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; position: relative; transition: all 0.2s ease; }
+    .notif-btn:hover { background: var(--primary-light); }
+    .notif-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; background: var(--primary); border-radius: 50%; border: 1.5px solid var(--white); }
+    .topbar-user { width: 36px; height: 36px; background: var(--dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem; color: var(--white); cursor: pointer; }
+    .page-content { padding: 28px 32px; flex: 1; }
+
+    /* ══════════ PAGE HEADER ══════════ */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .ph-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--dark); }
+    .ph-sub { font-size: 0.82rem; color: var(--gray); margin-top: 2px; }
+    .btn-add-item { background: var(--primary); color: white; border: none; border-radius: 8px; padding: 10px 20px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.875rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); }
+    .btn-add-item:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(200,55,45,0.25); }
+
+    /* ══════════ STATS ROW ══════════ */
+    .mini-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .mini-stat {
+      background: var(--white); border-radius: 10px; padding: 16px 18px;
+      box-shadow: 0 2px 12px rgba(26,18,8,0.08); border: 1px solid rgba(26,18,8,0.05);
+      display: flex; align-items: center; gap: 12px;
+      animation: fadeInUp 0.45s ease forwards; opacity: 0;
+    }
+    .mini-stat:nth-child(1) { animation-delay: 0ms; }
+    .mini-stat:nth-child(2) { animation-delay: 60ms; }
+    .mini-stat:nth-child(3) { animation-delay: 120ms; }
+    .mini-stat:nth-child(4) { animation-delay: 180ms; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .ms-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .ms-val { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--dark); line-height: 1; }
+    .ms-lbl { font-size: 0.72rem; color: var(--gray); margin-top: 2px; }
+
+    /* ══════════ TOOLBAR ══════════ */
+    .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    .search-wrap { flex: 1; min-width: 200px; position: relative; }
+    .search-wrap input { width: 100%; border: 1.5px solid rgba(26,18,8,0.13); border-radius: 8px; padding: 9px 14px 9px 36px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; background: var(--white); color: var(--dark); outline: none; transition: all 0.22s ease; }
+    .search-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,55,45,0.08); }
+    .si { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; pointer-events: none; }
+    .cat-sel { border: 1.5px solid rgba(26,18,8,0.13); border-radius: 8px; padding: 9px 14px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; background: var(--white); color: var(--dark); outline: none; cursor: pointer; transition: all 0.22s ease; }
+    .cat-sel:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,55,45,0.08); }
+
+    /* ══════════ TABLE ══════════ */
+    .menu-table-card {
+      background: var(--white); border-radius: 14px;
+      box-shadow: 0 3px 18px rgba(26,18,8,0.09);
+      border: 1px solid rgba(26,18,8,0.06); overflow: hidden;
+      animation: fadeInUp 0.45s ease 0.22s forwards; opacity: 0;
+    }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table thead th { background: var(--gray-light); text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.07em; font-weight: 600; color: var(--gray); padding: 11px 18px; white-space: nowrap; }
+    .data-table tbody td { padding: 14px 18px; border-bottom: 1px solid rgba(26,18,8,0.05); font-size: 0.875rem; color: var(--dark); vertical-align: middle; }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover td { background: var(--primary-light); }
+
+    .item-cell { display: flex; align-items: center; gap: 12px; }
+    .item-emoji { width: 40px; height: 40px; border-radius: 10px; background: var(--gray-light); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; transition: background 0.2s ease; }
+    .data-table tbody tr:hover .item-emoji { background: var(--primary-light); }
+    .item-name-main { font-size: 0.9rem; font-weight: 600; color: var(--dark); }
+    .item-desc-sm { font-size: 0.75rem; color: var(--gray); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+
+    .cat-tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .cat-starters  { background: #D4EDDA; color: #155724; }
+    .cat-mains     { background: #FFF3CD; color: #856404; }
+    .cat-desserts  { background: #F8D7DA; color: #721C24; }
+    .cat-drinks    { background: #D1ECF1; color: #0C5460; }
+    .cat-specials  { background: rgba(244,167,42,0.15); color: #7A4B00; }
+
+    .price-cell { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--dark); }
+
+    /* Availability toggle */
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+    .toggle { position: relative; width: 40px; height: 22px; display: inline-block; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #ccc; border-radius: 22px; cursor: pointer; transition: 0.25s; }
+    .slider::before { position: absolute; content: ''; width: 16px; height: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.25s; }
+    input:checked + .slider { background: var(--success); }
+    input:checked + .slider::before { transform: translateX(18px); }
+    .toggle-label { font-size: 0.78rem; color: var(--gray); }
+
+    .action-btns { display: flex; gap: 6px; }
+    .ab { border: 1.5px solid rgba(26,18,8,0.13); background: transparent; border-radius: 7px; padding: 5px 10px; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; color: var(--gray); }
+    .ab.edit:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .ab.del:hover { border-color: #721C24; color: #721C24; background: #F8D7DA; }
+
+    .table-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-top: 1px solid rgba(26,18,8,0.06); }
+    .tf-count { font-size: 0.8rem; color: var(--gray); }
+
+    /* ══════════ ADD/EDIT MODAL ══════════ */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,18,8,0.5); z-index: 500; align-items: center; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: var(--white); border-radius: 16px; padding: 0;
+      width: 100%; max-width: 520px; max-height: 90vh; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(26,18,8,0.25);
+      animation: scaleIn 0.25s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes scaleIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 26px; border-bottom: 1px solid rgba(26,18,8,0.07); }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--dark); }
+    .modal-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--gray); padding: 4px; border-radius: 6px; transition: all 0.15s ease; }
+    .modal-close:hover { background: var(--gray-light); color: var(--dark); }
+    .modal-body { padding: 24px 26px; overflow-y: auto; max-height: calc(90vh - 130px); }
+    .modal-footer { padding: 16px 26px; border-top: 1px solid rgba(26,18,8,0.07); display: flex; gap: 10px; justify-content: flex-end; }
+
+    .lbl { display: block; font-size: 0.81rem; font-weight: 600; color: var(--dark); margin-bottom: 6px; }
+    .inp {
+      width: 100%; border: 1.5px solid rgba(26,18,8,0.14);
+      border-radius: 8px; padding: 10px 14px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+      background: var(--white); color: var(--dark); outline: none;
+      transition: all 0.22s ease;
+    }
+    .inp:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,55,45,0.08); }
+    .inp-group { margin-bottom: 16px; }
+    .inp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Emoji picker row */
+    .emoji-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .ep { font-size: 1.4rem; cursor: pointer; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; transition: all 0.15s ease; }
+    .ep:hover, .ep.sel { border-color: var(--primary); background: var(--primary-light); }
+
+    .btn-save { background: var(--primary); color: white; border: none; border-radius: 8px; padding: 10px 22px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.22s ease; }
+    .btn-save:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-cancel-m { background: transparent; color: var(--gray); border: 1.5px solid rgba(26,18,8,0.13); border-radius: 8px; padding: 10px 20px; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease; }
+    .btn-cancel-m:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+    @media (max-width: 1100px) { .mini-stats { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-250px); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .hamburger { display: block; }
+      .topbar { padding: 0 16px; }
+      .page-content { padding: 20px 16px; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .mini-stats { grid-template-columns: 1fr 1fr; }
+      .data-table { display: block; overflow-x: auto; }
+      .modal-box { margin: 16px; }
+      .inp-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🍽️</div>
+    <div>
+      <div class="brand-name">BistroFlow</div>
+      <div class="brand-sub">Restaurant OS</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="home.html" class="nav-item"><span class="nav-icon">🏠</span><span>Home</span></a>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span><span>Dashboard</span></a>
+    <div class="nav-section">Orders</div>
+    <a href="order-form.html" class="nav-item"><span class="nav-icon">➕</span><span>New Order</span></a>
+    <a href="orders.html" class="nav-item"><span class="nav-icon">🗒️</span><span>All Orders</span></a>
+    <div class="nav-section">Management</div>
+    <a href="menu.html" class="nav-item active"><span class="nav-icon">🍽️</span><span>Menu Management</span></a>
+    <div class="nav-section">Account</div>
+    <a href="../index.html" class="nav-item"><span class="nav-icon">🚪</span><span>Logout</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="ua">A</div>
+    <div>
+      <div class="un">Alex Martinez</div>
+      <div class="ur">Admin</div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ── Main ── -->
+<div class="main-wrapper">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div>
+        <div class="page-title">Menu Management</div>
+        <div class="breadcrumb-trail">BistroFlow / Menu</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+      <div class="topbar-user">A</div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="page-header">
+      <div>
+        <div class="ph-title">Menu Items</div>
+        <div class="ph-sub">Add, edit, and manage your restaurant's complete menu offering.</div>
+      </div>
+      <button class="btn-add-item" onclick="openModal()">➕ Add New Item</button>
+    </div>
+
+    <!-- Mini stats -->
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <div class="ms-icon" style="background:var(--primary-light)">🍽️</div>
+        <div>
+          <div class="ms-val" id="totalCount">14</div>
+          <div class="ms-lbl">Total Items</div>
+        </div>
+      </div>
+      <div class="mini-stat">
+        <div class="ms-icon" style="background:#D4EDDA">✅</div>
+        <div>
+          <div class="ms-val" id="activeCount">12</div>
+          <div class="ms-lbl">Available</div>
+        </div>
+      </div>
+      <div class="mini-stat">
+        <div class="ms-icon" style="background:#FFF3CD">📂</div>
+        <div>
+          <div class="ms-val">5</div>
+          <div class="ms-lbl">Categories</div>
+        </div>
+      </div>
+      <div class="mini-stat">
+        <div class="ms-icon" style="background:rgba(244,167,42,0.15)">💰</div>
+        <div>
+          <div class="ms-val">$15.40</div>
+          <div class="ms-lbl">Avg Price</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="si">🔍</span>
+        <input type="text" id="menuSearch" placeholder="Search items…" oninput="renderMenu()">
+      </div>
+      <select class="cat-sel" id="catSel" onchange="renderMenu()">
+        <option value="">All Categories</option>
+        <option value="starters">Starters</option>
+        <option value="mains">Mains</option>
+        <option value="desserts">Desserts</option>
+        <option value="drinks">Drinks</option>
+        <option value="specials">Specials</option>
+      </select>
+    </div>
+
+    <!-- Menu Table -->
+    <div class="menu-table-card">
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Available</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="menuBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <div class="tf-count" id="tfCount">14 items</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add/Edit Modal ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Add New Item</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="inp-group">
+        <label class="lbl">Item Name</label>
+        <input type="text" class="inp" id="itemName" placeholder="e.g. Grilled Salmon">
+      </div>
+      <div class="inp-row">
+        <div class="inp-group">
+          <label class="lbl">Category</label>
+          <select class="inp" id="itemCat">
+            <option value="starters">Starters</option>
+            <option value="mains">Mains</option>
+            <option value="desserts">Desserts</option>
+            <option value="drinks">Drinks</option>
+            <option value="specials">Specials</option>
+          </select>
+        </div>
+        <div class="inp-group">
+          <label class="lbl">Price ($)</label>
+          <input type="number" class="inp" id="itemPrice" placeholder="0.00" step="0.10" min="0">
+        </div>
+      </div>
+      <div class="inp-group">
+        <label class="lbl">Description</label>
+        <textarea class="inp" id="itemDesc" rows="3" placeholder="Brief description of the dish…" style="resize:vertical"></textarea>
+      </div>
+      <div class="inp-group">
+        <label class="lbl">Emoji Icon</label>
+        <div class="emoji-pick" id="emojiPick">
+          🍕🍔🐟🥗🍝🍫☕🍋🌟🥩🍲🍅🍮💧🧆🥐🍱🍤🥘🍣🍜🫔🥙🧁🍰🎂
+        </div>
+      </div>
+      <input type="hidden" id="itemEmoji" value="🍕">
+      <input type="hidden" id="editId" value="">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel-m" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let menuItems = [
+    { id:1, name:'Caesar Salad',           emoji:'🥗', cat:'starters', price:9.80,  desc:'Crisp romaine, parmesan, croutons & house dressing.', available:true  },
+    { id:2, name:'Bruschetta al Pomodoro', emoji:'🍅', cat:'starters', price:7.90,  desc:'Toasted sourdough with heirloom tomatoes & basil.', available:true  },
+    { id:3, name:'Soup of the Day',        emoji:'🍲', cat:'starters', price:6.50,  desc:'Seasonal house soup — ask your waiter.', available:false },
+    { id:4, name:'Margherita Pizza',       emoji:'🍕', cat:'mains',    price:12.90, desc:'San Marzano tomato, buffalo mozzarella, fresh basil.', available:true  },
+    { id:5, name:'Grilled Salmon',         emoji:'🐟', cat:'mains',    price:24.50, desc:'Atlantic salmon, lemon butter, seasonal greens.', available:true  },
+    { id:6, name:'Classic Burger',         emoji:'🍔', cat:'mains',    price:14.20, desc:'Beef patty, aged cheddar, caramelised onions, fries.', available:true  },
+    { id:7, name:'Pasta Carbonara',        emoji:'🍝', cat:'mains',    price:16.80, desc:'Spaghetti, guanciale, egg yolk, pecorino romano.', available:true  },
+    { id:8, name:'Chocolate Lava Cake',    emoji:'🍫', cat:'desserts', price:7.50,  desc:'Warm fondant with vanilla bean gelato.', available:true  },
+    { id:9, name:'Tiramisu',               emoji:'☕', cat:'desserts', price:8.90,  desc:'Lady fingers, espresso, mascarpone & cocoa.', available:true  },
+    { id:10,name:'Panna Cotta',            emoji:'🍮', cat:'desserts', price:6.80,  desc:'Vanilla panna cotta with mixed berry coulis.', available:true  },
+    { id:11,name:'Lemonade',              emoji:'🍋', cat:'drinks',   price:4.50,  desc:'Freshly squeezed with mint & elderflower.', available:true  },
+    { id:12,name:'Sparkling Water',       emoji:'💧', cat:'drinks',   price:2.80,  desc:'Still or sparkling mineral water, 500ml.', available:true  },
+    { id:13,name:'Chef\'s Tasting Menu',  emoji:'🌟', cat:'specials', price:58.00, desc:'5-course seasonal tasting experience.', available:true  },
+    { id:14,name:'Sunday Roast',          emoji:'🥩', cat:'specials', price:22.50, desc:'Slow-roasted prime rib with all the trimmings.', available:false },
+  ];
+
+  let nextId = 15;
+
+  const catClasses = { starters:'cat-starters', mains:'cat-mains', desserts:'cat-desserts', drinks:'cat-drinks', specials:'cat-specials' };
+  const catLabels  = { starters:'Starters', mains:'Mains', desserts:'Desserts', drinks:'Drinks', specials:'Specials' };
+
+  function renderMenu() {
+    const q = document.getElementById('menuSearch').value.toLowerCase();
+    const cat = document.getElementById('catSel').value;
+    let items = menuItems;
+    if (q) items = items.filter(i => i.name.toLowerCase().includes(q) || i.cat.includes(q));
+    if (cat) items = items.filter(i => i.cat === cat);
+
+    document.getElementById('menuBody').innerHTML = items.map(item => `
+      <tr>
+        <td>
+          <div class="item-cell">
+            <div class="item-emoji">${item.emoji}</div>
+            <div>
+              <div class="item-name-main">${item.name}</div>
+              <div class="item-desc-sm">${item.desc}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="cat-tag ${catClasses[item.cat]}">${catLabels[item.cat]}</span></td>
+        <td><span class="price-cell">$${item.price.toFixed(2)}</span></td>
+        <td>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" ${item.available ? 'checked' : ''} onchange="toggleAvail(${item.id}, this.checked)">
+              <span class="slider"></span>
+            </label>
+            <span class="toggle-label">${item.available ? 'Available' : 'Unavailable'}</span>
+          </div>
+        </td>
+        <td>
+          <div class="action-btns">
+            <button class="ab edit" onclick="editItem(${item.id})">✏️ Edit</button>
+            <button class="ab del" onclick="deleteItem(${item.id})">🗑 Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    document.getElementById('tfCount').textContent = items.length + ' item' + (items.length !== 1 ? 's' : '');
+    updateStats();
+  }
+
+  function updateStats() {
+    document.getElementById('totalCount').textContent = menuItems.length;
+    document.getElementById('activeCount').textContent = menuItems.filter(i => i.available).length;
+  }
+
+  function toggleAvail(id, val) {
+    const item = menuItems.find(i => i.id === id);
+    if (item) { item.available = val; renderMenu(); }
+  }
+
+  function deleteItem(id) {
+    if (confirm('Delete this menu item?')) {
+      menuItems = menuItems.filter(i => i.id !== id);
+      renderMenu();
+    }
+  }
+
+  function editItem(id) {
+    const item = menuItems.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById('modalTitle').textContent = 'Edit Item';
+    document.getElementById('itemName').value  = item.name;
+    document.getElementById('itemCat').value   = item.cat;
+    document.getElementById('itemPrice').value = item.price;
+    document.getElementById('itemDesc').value  = item.desc;
+    document.getElementById('itemEmoji').value = item.emoji;
+    document.getElementById('editId').value    = id;
+    selectEmoji(item.emoji);
+    openModal();
+  }
+
+  function openModal() {
+    if (!document.getElementById('editId').value) {
+      document.getElementById('modalTitle').textContent = 'Add New Item';
+      document.getElementById('itemName').value  = '';
+      document.getElementById('itemCat').value   = 'mains';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemDesc').value  = '';
+      document.getElementById('itemEmoji').value = '🍕';
+      document.getElementById('editId').value    = '';
+      selectEmoji('🍕');
+    }
+    buildEmojiPicker();
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+    document.getElementById('editId').value = '';
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function buildEmojiPicker() {
+    const emojis = ['🍕','🍔','🐟','🥗','🍝','🍫','☕','🍋','🌟','🥩','🍲','🍅','🍮','💧','🧆','🥐','🍱','🍤','🥘','🍣','🍜','🫔','🥙','🧁','🍰'];
+    const current = document.getElementById('itemEmoji').value;
+    document.getElementById('emojiPick').innerHTML = emojis.map(e => `
+      <span class="ep ${e === current ? 'sel' : ''}" onclick="selectEmoji('${e}')">${e}</span>
+    `).join('');
+  }
+
+  function selectEmoji(e) {
+    document.getElementById('itemEmoji').value = e;
+    document.querySelectorAll('.ep').forEach(el => {
+      el.classList.toggle('sel', el.textContent === e);
+    });
+  }
+
+  function saveItem() {
+    const name  = document.getElementById('itemName').value.trim();
+    const cat   = document.getElementById('itemCat').value;
+    const price = parseFloat(document.getElementById('itemPrice').value);
+    const desc  = document.getElementById('itemDesc').value.trim();
+    const emoji = document.getElementById('itemEmoji').value;
+    const editId = parseInt(document.getElementById('editId').value);
+
+    if (!name || !price) { alert('Please fill in item name and price.'); return; }
+
+    if (editId) {
+      const item = menuItems.find(i => i.id === editId);
+      if (item) { Object.assign(item, { name, cat, price, desc, emoji }); }
+    } else {
+      menuItems.push({ id: nextId++, name, cat, price, desc, emoji, available: true });
+    }
+
+    closeModal();
+    renderMenu();
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+
+  renderMenu();
+</script>
+</body>
+</html>

@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BistroFlow — Project Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════
+       SCREEN STYLES
+    ═══════════════════════════════════════ */
+    :root {
+      --primary:      #C8372D;
+      --primary-dark: #A02820;
+      --dark:         #1A1208;
+      --gray:         #6B6560;
+      --gray-light:   #F2EDE8;
+      --accent:       #F4A72A;
+      --white:        #FFFDF9;
+      --border:       #DDD6CF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 11pt; }
+
+    body {
+      font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+      color: var(--dark);
+      background: #f5f0eb;
+      line-height: 1.7;
+    }
+
+    /* Document wrapper */
+    .doc {
+      max-width: 820px;
+      margin: 32px auto;
+      background: var(--white);
+      box-shadow: 0 4px 40px rgba(26,18,8,0.15);
+    }
+
+    /* ── Cover Page ── */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 60px;
+      position: relative;
+      background: var(--white);
+      border-bottom: 4px solid var(--primary);
+    }
+
+    .cover-watermark {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 7rem;
+      opacity: 0.04;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .cover-rule-top {
+      width: 60px;
+      height: 4px;
+      background: var(--primary);
+      margin: 0 auto 40px;
+    }
+
+    .cover-institution {
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+
+    .cover-dept {
+      font-size: 0.82rem;
+      color: var(--gray);
+      margin-bottom: 48px;
+    }
+
+    .cover-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .cover-brand-icon {
+      width: 54px; height: 54px;
+      background: var(--primary);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+    }
+
+    .cover-brand-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .cover-subtitle {
+      font-size: 0.92rem;
+      color: var(--gray);
+      margin-bottom: 56px;
+    }
+
+    .cover-meta-box {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 40px;
+      width: 100%;
+      max-width: 440px;
+      margin-bottom: 48px;
+    }
+
+    .cover-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .cover-meta-row:last-child { border-bottom: none; }
+
+    .meta-label {
+      color: var(--gray);
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      color: var(--dark);
+      text-align: right;
+    }
+
+    .cover-footer {
+      font-size: 0.8rem;
+      color: var(--gray);
+    }
+
+    /* ── Inner pages ── */
+    .inner {
+      padding: 64px 72px;
+    }
+
+    /* Table of Contents */
+    .toc { padding: 64px 72px 48px; }
+    .toc-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 28px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary);
+    }
+    .toc-list { list-style: none; }
+    .toc-list li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dotted var(--border);
+      font-size: 0.9rem;
+    }
+    .toc-list li.toc-h1 { font-weight: 600; color: var(--dark); margin-top: 6px; }
+    .toc-list li.toc-h2 { padding-left: 20px; color: var(--gray); font-size: 0.85rem; }
+    .toc-num { color: var(--primary); font-weight: 700; margin-right: 10px; }
+    .toc-pg  { color: var(--gray); font-size: 0.82rem; flex-shrink: 0; margin-left: 8px; }
+
+    /* ── Section headings ── */
+    .sec-h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin: 0 0 22px;
+      padding-bottom: 10px;
+      border-bottom: 2.5px solid var(--primary);
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .sec-h1 .sec-num {
+      color: var(--primary);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .sec-h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin: 28px 0 10px;
+    }
+
+    .sec-h2::before {
+      content: attr(data-num);
+      color: var(--primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .sec-h3 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin: 18px 0 8px;
+    }
+
+    /* ── Body text ── */
+    p {
+      margin-bottom: 14px;
+      text-align: justify;
+      hyphens: auto;
+      font-size: 0.95rem;
+      color: var(--dark);
+    }
+
+    /* ── Abstract box ── */
+    .abstract-box {
+      border-left: 4px solid var(--primary);
+      background: var(--gray-light);
+      padding: 20px 24px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+    }
+
+    .abstract-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    /* ── Lists ── */
+    ul, ol {
+      margin: 10px 0 14px 22px;
+      font-size: 0.92rem;
+    }
+
+    li { margin-bottom: 5px; }
+
+    .req-list {
+      list-style: none;
+      margin-left: 0;
+    }
+
+    .req-list li {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .req-list li:last-child { border-bottom: none; }
+
+    .req-id {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: white;
+      border-radius: 4px;
+      padding: 2px 6px;
+      text-align: center;
+      height: fit-content;
+      align-self: start;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .req-id.nfr { background: var(--dark); }
+
+    /* ── Tables ── */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 22px;
+      font-size: 0.85rem;
+    }
+
+    .report-table thead th {
+      background: var(--dark);
+      color: white;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .report-table thead th:first-child { border-radius: 6px 0 0 0; }
+    .report-table thead th:last-child  { border-radius: 0 6px 0 0; }
+
+    .report-table tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .report-table tbody tr:nth-child(even) td {
+      background: rgba(242,237,232,0.5);
+    }
+
+    .report-table tbody tr:last-child td { border-bottom: none; }
+
+    .pass  { color: #155724; font-weight: 700; }
+    .fail  { color: #721C24; font-weight: 700; }
+    .warn  { color: #856404; font-weight: 700; }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--dark);
+      color: #F2EDE8;
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin: 14px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .code-inline {
+      background: var(--gray-light);
+      color: var(--primary);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* ── Info callout ── */
+    .callout {
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: rgba(244,167,42,0.06);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      font-size: 0.88rem;
+      margin: 14px 0;
+    }
+
+    .callout.info { border-left-color: #4A90D9; background: rgba(74,144,217,0.05); }
+
+    /* ── Tech stack pills ── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .tech-pill {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+    }
+
+    .tech-name { font-weight: 700; color: var(--dark); margin-bottom: 2px; }
+    .tech-desc { font-size: 0.75rem; color: var(--gray); line-height: 1.4; }
+
+    /* ── Color swatches ── */
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .swatch-dot {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+
+    .swatch-hex { font-family: 'Courier New', monospace; color: var(--gray); }
+    .swatch-name { font-weight: 600; color: var(--dark); }
+
+    /* ── Page screenshots (icon placeholders) ── */
+    .page-desc-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .pdc-header {
+      background: var(--dark);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pdc-icon { font-size: 1.2rem; }
+    .pdc-title { font-weight: 700; color: white; font-size: 0.9rem; }
+    .pdc-file { font-family: 'Courier New', monospace; font-size: 0.72rem; color: rgba(255,255,255,0.45); margin-left: auto; }
+
+    .pdc-body { padding: 14px 18px; font-size: 0.88rem; }
+    .pdc-body p { margin-bottom: 8px; text-align: left; }
+
+    .pdc-features {
+      list-style: none;
+      margin: 8px 0 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pdc-features li {
+      background: var(--gray-light);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      color: var(--gray);
+      font-weight: 500;
+      margin: 0;
+      border: none;
+    }
+
+    /* ── ER Diagram ── */
+    .er-container {
+      background: #FAFAF8;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin: 18px 0;
+      overflow: hidden;
+    }
+
+    .er-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .er-legend {
+      display: flex;
+      gap: 24px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--gray);
+    }
+
+    .er-leg-item { display: flex; align-items: center; gap: 6px; }
+
+    /* ── Section divider ── */
+    .sec-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 40px 0;
+    }
+
+    /* ── Figure caption ── */
+    .fig-cap {
+      font-size: 0.78rem;
+      color: var(--gray);
+      text-align: center;
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    /* ── References ── */
+    .ref-list { list-style: none; margin: 0; }
+    .ref-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      padding-left: 32px;
+      position: relative;
+    }
+    .ref-list li:last-child { border-bottom: none; }
+    .ref-num {
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    /* ═══════════════════════════════════════
+       PRINT STYLES
+    ═══════════════════════════════════════ */
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+      @page {
+        size: A4;
+        margin: 2.5cm 2.2cm 2.5cm 2.2cm;
+      }
+
+      @page :first {
+        margin: 0;
+      }
+
+      html { font-size: 10pt; }
+
+      body {
+        background: white;
+      }
+
+      .doc {
+        max-width: none;
+        margin: 0;
+        box-shadow: none;
+        background: white;
+      }
+
+      .cover {
+        min-height: 100vh;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .toc {
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .inner {
+        padding: 0;
+      }
+
+      .toc { padding: 0 0 48px; }
+
+      a { color: inherit; text-decoration: none; }
+
+      .er-container { page-break-inside: avoid; break-inside: avoid; }
+      .report-table { page-break-inside: avoid; break-inside: avoid; }
+      .page-desc-card { page-break-inside: avoid; break-inside: avoid; }
+      .code-block { page-break-inside: avoid; break-inside: avoid; }
+
+      h1, h2, h3 { page-break-after: avoid; break-after: avoid; }
+
+      .sec-h1 {
+        page-break-after: avoid;
+        break-after: avoid;
+        margin-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ═══════════════════════════════════
+     COVER PAGE
+═══════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-watermark">🍽️</div>
+  <div class="cover-rule-top"></div>
+
+  <div class="cover-institution">İstanbul Aydın Üniversitesi</div>
+  <div class="cover-dept">Department of Software Engineering &nbsp;·&nbsp; Academic Year 2025–2026</div>
+
+  <div class="cover-brand">
+    <div class="cover-brand-icon">🍽️</div>
+    <div class="cover-brand-name">BistroFlow</div>
+  </div>
+
+  <div class="cover-title">Restaurant Ordering System<br>Frontend Prototype</div>
+  <div class="cover-subtitle">
+    A Complete Web-Based Front-End Application for<br>
+    Restaurant Order and Menu Management
+  </div>
+
+  <div class="cover-meta-box">
+    <div class="cover-meta-row">
+      <span class="meta-label">Student 1</span>
+      <span class="meta-value">Emre Arda Doğru &nbsp;·&nbsp; ID: B2105.090082</span>
+    </div>
+    <div class="cover-meta-row">
+      <span class="meta-label">Student 2</span>
+      <span class="meta-value">Mahmuthan Hacıhasanoğlu &nbsp;·&nbsp; ID: B2205.090124</span>
+    </div>
+    <div class="cover-meta-row">
+      <span class="meta-label">Course</span>
+      <span class="meta-value">SEN418 — Business Application Design and Development</span>
+    </div>
+    <div class="cover-meta-row">
+      <span class="meta-label">Supervisor</span>
+      <span class="meta-value">Dr. Öğr. Üyesi Raimon Omar Alshaikh Salem Bawazir</span>
+    </div>
+    <div class="cover-meta-row">
+      <span class="meta-label">Submission Date</span>
+      <span class="meta-value">May 2026</span>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    Submitted in partial fulfilment of the requirements for the course.<br>
+    All front-end code is original work by the listed authors.
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     TABLE OF CONTENTS
+═══════════════════════════════════ -->
+<div class="toc">
+  <div class="toc-title">Table of Contents</div>
+  <ul class="toc-list">
+    <li class="toc-h1"><span><span class="toc-num">—</span> Abstract</span><span class="toc-pg">3</span></li>
+    <li class="toc-h1"><span><span class="toc-num">1.</span> Introduction</span><span class="toc-pg">3</span></li>
+    <li class="toc-h2"><span>1.1 &nbsp;Background and Motivation</span><span class="toc-pg">3</span></li>
+    <li class="toc-h2"><span>1.2 &nbsp;Project Objectives</span><span class="toc-pg">4</span></li>
+    <li class="toc-h2"><span>1.3 &nbsp;Scope and Limitations</span><span class="toc-pg">4</span></li>
+    <li class="toc-h1"><span><span class="toc-num">2.</span> Requirements Analysis</span><span class="toc-pg">4</span></li>
+    <li class="toc-h2"><span>2.1 &nbsp;Functional Requirements</span><span class="toc-pg">4</span></li>
+    <li class="toc-h2"><span>2.2 &nbsp;Non-Functional Requirements</span><span class="toc-pg">5</span></li>
+    <li class="toc-h2"><span>2.3 &nbsp;User Roles and Stakeholders</span><span class="toc-pg">5</span></li>
+    <li class="toc-h1"><span><span class="toc-num">3.</span> System Architecture</span><span class="toc-pg">6</span></li>
+    <li class="toc-h2"><span>3.1 &nbsp;Architectural Overview</span><span class="toc-pg">6</span></li>
+    <li class="toc-h2"><span>3.2 &nbsp;Technology Stack</span><span class="toc-pg">6</span></li>
+    <li class="toc-h2"><span>3.3 &nbsp;Directory Structure</span><span class="toc-pg">6</span></li>
+    <li class="toc-h1"><span><span class="toc-num">4.</span> UI/UX Design</span><span class="toc-pg">7</span></li>
+    <li class="toc-h2"><span>4.1 &nbsp;Design Philosophy</span><span class="toc-pg">7</span></li>
+    <li class="toc-h2"><span>4.2 &nbsp;Color Palette and Typography</span><span class="toc-pg">7</span></li>
+    <li class="toc-h2"><span>4.3 &nbsp;Layout System</span><span class="toc-pg">8</span></li>
+    <li class="toc-h2"><span>4.4 &nbsp;Page Descriptions</span><span class="toc-pg">8</span></li>
+    <li class="toc-h1"><span><span class="toc-num">5.</span> Frontend Implementation</span><span class="toc-pg">10</span></li>
+    <li class="toc-h2"><span>5.1 &nbsp;HTML Structure</span><span class="toc-pg">10</span></li>
+    <li class="toc-h2"><span>5.2 &nbsp;CSS Architecture</span><span class="toc-pg">10</span></li>
+    <li class="toc-h2"><span>5.3 &nbsp;JavaScript Functionality</span><span class="toc-pg">11</span></li>
+    <li class="toc-h2"><span>5.4 &nbsp;Responsive Design</span><span class="toc-pg">11</span></li>
+    <li class="toc-h1"><span><span class="toc-num">6.</span> ER Diagram</span><span class="toc-pg">12</span></li>
+    <li class="toc-h2"><span>6.1 &nbsp;Entity Descriptions</span><span class="toc-pg">12</span></li>
+    <li class="toc-h2"><span>6.2 &nbsp;Relationships</span><span class="toc-pg">12</span></li>
+    <li class="toc-h2"><span>6.3 &nbsp;ER Diagram</span><span class="toc-pg">13</span></li>
+    <li class="toc-h1"><span><span class="toc-num">7.</span> Testing and Evaluation</span><span class="toc-pg">14</span></li>
+    <li class="toc-h2"><span>7.1 &nbsp;Testing Strategy</span><span class="toc-pg">14</span></li>
+    <li class="toc-h2"><span>7.2 &nbsp;Test Cases</span><span class="toc-pg">14</span></li>
+    <li class="toc-h2"><span>7.3 &nbsp;Browser and Responsive Testing</span><span class="toc-pg">15</span></li>
+    <li class="toc-h1"><span><span class="toc-num">8.</span> Conclusion</span><span class="toc-pg">16</span></li>
+    <li class="toc-h1"><span><span class="toc-num">—</span> References</span><span class="toc-pg">16</span></li>
+  </ul>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════ -->
+<div class="inner page-break">
+
+  <!-- ABSTRACT -->
+  <div class="abstract-box avoid-break">
+    <div class="abstract-label">Abstract</div>
+    <p style="margin:0; text-align:left;">
+      This report presents the design and implementation of BistroFlow, a comprehensive restaurant
+      ordering system front-end prototype built using HTML5, CSS3, Bootstrap 5, and vanilla
+      JavaScript. The prototype encompasses seven fully interconnected pages covering user
+      authentication, menu browsing, order creation, order management, an analytics dashboard,
+      and menu administration. The work demonstrates the application of modern front-end
+      engineering principles including responsive design, CSS custom properties, component-based
+      styling, and client-side interactivity. An Entity-Relationship model underpinning the
+      system's data structure is described, and a comprehensive testing evaluation is provided.
+      The resulting prototype is suitable for handoff to a back-end development team for full-stack
+      integration.
+    </p>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ SECTION 1: INTRODUCTION ═══ -->
+  <h2 class="sec-h1"><span class="sec-num">1.</span> Introduction</h2>
+
+  <h3 class="sec-h2" data-num="1.1">Background and Motivation</h3>
+  <p>
+    The food service industry is undergoing rapid digital transformation. According to recent
+    industry analyses, restaurants that adopt dedicated management software report significant
+    improvements in order accuracy, table turnover rates, and staff efficiency. Despite this trend,
+    many small-to-medium establishments continue to rely on paper-based or fragmented digital
+    workflows that introduce errors, communication delays between front-of-house and kitchen
+    staff, and poor visibility into daily performance metrics.
+  </p>
+  <p>
+    BistroFlow was conceived to address this gap by providing an intuitive, aesthetically refined
+    web application that centralises restaurant operations within a single, coherent interface.
+    The system draws inspiration from modern hospitality software such as Toast POS and
+    Square for Restaurants, while maintaining simplicity and approachability for staff with
+    varying levels of technical proficiency.
+  </p>
+
+  <h3 class="sec-h2" data-num="1.2">Project Objectives</h3>
+  <p>The primary objectives of this project are:</p>
+  <ol>
+    <li>Design and implement a complete multi-page front-end prototype encompassing all core restaurant ordering workflows.</li>
+    <li>Apply a consistent, production-grade visual design system using a defined colour palette, typographic scale, and component library.</li>
+    <li>Demonstrate responsive behaviour across desktop, tablet, and mobile viewports.</li>
+    <li>Define and document the underlying data model through an Entity-Relationship diagram.</li>
+    <li>Evaluate the implementation against defined functional and non-functional requirements.</li>
+  </ol>
+
+  <h3 class="sec-h2" data-num="1.3">Scope and Limitations</h3>
+  <p>
+    This project is scoped as a <em>front-end prototype</em>. Data is managed entirely in-memory
+    using JavaScript arrays and objects; there is no server-side persistence or database
+    integration. All authentication logic is simulated. The prototype is intended to demonstrate
+    UI design, interaction patterns, and system architecture — not production security or
+    scalability. Back-end integration, real-time WebSocket communication, and payment processing
+    fall outside the current scope.
+  </p>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ SECTION 2: REQUIREMENTS ANALYSIS ═══ -->
+  <h2 class="sec-h1 page-break"><span class="sec-num">2.</span> Requirements Analysis</h2>
+
+  <h3 class="sec-h2" data-num="2.1">Functional Requirements</h3>
+  <p>
+    The following functional requirements were elicited through analysis of comparable POS
+    systems and consideration of standard restaurant workflows. Each requirement is assigned a
+    unique identifier for traceability.
+  </p>
+
+  <ul class="req-list avoid-break">
+    <li>
+      <span class="req-id">FR-01</span>
+      <span><strong>User Authentication:</strong> The system shall provide a login interface supporting role-based access for Admin, Waiter, Kitchen Staff, and Cashier. A registration interface shall allow new account creation.</span>
+    </li>
+    <li>
+      <span class="req-id">FR-02</span>
+      <span><strong>Menu Display:</strong> The system shall display all available menu items organised by category, including name, description, price, and a visual emoji identifier. Category filter controls shall allow users to narrow the view.</span>
+    </li>
+    <li>
+      <span class="req-id">FR-03</span>
+      <span><strong>Order Creation:</strong> The system shall provide an interface to create new orders by selecting menu items with quantities, specifying a table number, guest count, and optional special instructions. A live order summary with subtotal, service charge, and grand total shall update dynamically.</span>
+    </li>
+    <li>
+      <span class="req-id">FR-04</span>
+      <span><strong>Order Management:</strong> The system shall display all orders in a searchable and filterable table. Staff shall be able to advance an order through the status sequence: Pending → Preparing → Served → Done, or mark it as Cancelled.</span>
+    </li>
+    <li>
+      <span class="req-id">FR-05</span>
+      <span><strong>Analytics Dashboard:</strong> The system shall display a dashboard showing today's revenue, active order count, table occupancy percentage, and average order value. A line chart of weekly revenue and a doughnut chart of orders by category shall be rendered.</span>
+    </li>
+    <li>
+      <span class="req-id">FR-06</span>
+      <span><strong>Menu Management:</strong> Administrators shall be able to add new menu items, edit existing items, toggle item availability, and delete items via a management interface with a modal form.</span>
+    </li>
+    <li>
+      <span class="req-id">FR-07</span>
+      <span><strong>Navigation:</strong> All inner pages shall feature a persistent sidebar providing links to every section of the application. The active page link shall be visually distinguished.</span>
+    </li>
+    <li>
+      <span class="req-id">FR-08</span>
+      <span><strong>Responsive Behaviour:</strong> At viewport widths ≤ 768px, the sidebar shall collapse and be accessible via a hamburger toggle button in the topbar.</span>
+    </li>
+  </ul>
+
+  <h3 class="sec-h2" data-num="2.2">Non-Functional Requirements</h3>
+
+  <ul class="req-list avoid-break">
+    <li>
+      <span class="req-id nfr">NFR-01</span>
+      <span><strong>Performance:</strong> Each page shall complete its initial render within 2 seconds on a standard broadband connection (10 Mbps+). No synchronous blocking JavaScript shall delay the first contentful paint.</span>
+    </li>
+    <li>
+      <span class="req-id nfr">NFR-02</span>
+      <span><strong>Responsiveness:</strong> The application shall render correctly and maintain full usability across viewport widths from 320px (mobile) to 2560px (ultra-wide desktop).</span>
+    </li>
+    <li>
+      <span class="req-id nfr">NFR-03</span>
+      <span><strong>Usability:</strong> The interface shall adhere to Nielsen's ten usability heuristics, with particular emphasis on visibility of system status (order status badges), user control (clear action buttons), and error prevention (disabled submit until form is valid).</span>
+    </li>
+    <li>
+      <span class="req-id nfr">NFR-04</span>
+      <span><strong>Visual Consistency:</strong> All pages shall use a unified set of CSS custom properties for colours, typography, spacing, and shadows. No page shall deviate from the defined design system.</span>
+    </li>
+    <li>
+      <span class="req-id nfr">NFR-05</span>
+      <span><strong>Browser Compatibility:</strong> The system shall function correctly in the latest stable versions of Google Chrome, Mozilla Firefox, Apple Safari, and Microsoft Edge.</span>
+    </li>
+    <li>
+      <span class="req-id nfr">NFR-06</span>
+      <span><strong>Maintainability:</strong> CSS shall be authored using custom properties (variables) to permit global theming changes with minimal effort. JavaScript shall use clear function naming and modular logic separation.</span>
+    </li>
+  </ul>
+
+  <h3 class="sec-h2" data-num="2.3">User Roles and Stakeholders</h3>
+
+  <table class="report-table avoid-break">
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>Primary Responsibilities</th>
+        <th>System Access</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Admin</strong></td>
+        <td>Full system oversight, configuration, reporting</td>
+        <td>All pages including Menu Management and Dashboard</td>
+      </tr>
+      <tr>
+        <td><strong>Waiter</strong></td>
+        <td>Taking orders at tables, communicating with kitchen</td>
+        <td>Home (menu), New Order, Orders list</td>
+      </tr>
+      <tr>
+        <td><strong>Kitchen Staff</strong></td>
+        <td>Preparing orders, updating preparation status</td>
+        <td>Orders list (status updates)</td>
+      </tr>
+      <tr>
+        <td><strong>Cashier</strong></td>
+        <td>Processing payments, finalising orders</td>
+        <td>Orders list, Dashboard summary</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ SECTION 3: SYSTEM ARCHITECTURE ═══ -->
+  <h2 class="sec-h1 page-break"><span class="sec-num">3.</span> System Architecture</h2>
+
+  <h3 class="sec-h2" data-num="3.1">Architectural Overview</h3>
+  <p>
+    BistroFlow is implemented as a <strong>static Multi-Page Application (MPA)</strong>. Each page
+    is a self-contained HTML document that embeds its own CSS and JavaScript. This architecture
+    was chosen deliberately for the prototype phase: it requires zero build tooling, zero server
+    infrastructure, and zero dependency management beyond CDN-hosted libraries. Any page can be
+    opened directly in a browser by double-clicking the file.
+  </p>
+  <p>
+    While a production implementation would likely migrate to a Single-Page Application (SPA)
+    framework such as React or Vue, the MPA approach demonstrates that a fully functional and
+    visually sophisticated application can be delivered with pure HTML, CSS, and JavaScript —
+    lowering the barrier to entry for smaller teams and expediting prototype-to-stakeholder
+    review cycles.
+  </p>
+  <div class="callout info">
+    <strong>Architecture decision:</strong> State (cart contents, order list) is maintained in
+    JavaScript module-scope variables and <code class="code-inline">sessionStorage</code>.
+    In a full-stack implementation, this layer would be replaced by API calls to a REST or
+    GraphQL backend.
+  </div>
+
+  <h3 class="sec-h2" data-num="3.2">Technology Stack</h3>
+
+  <div class="tech-grid avoid-break">
+    <div class="tech-pill">
+      <div class="tech-name">HTML5</div>
+      <div class="tech-desc">Semantic markup, ARIA attributes, native form validation</div>
+    </div>
+    <div class="tech-pill">
+      <div class="tech-name">CSS3</div>
+      <div class="tech-desc">Custom properties, Flexbox, Grid, animations, @media queries</div>
+    </div>
+    <div class="tech-pill">
+      <div class="tech-name">Bootstrap 5.3</div>
+      <div class="tech-desc">Responsive grid utilities; all component styles are custom overrides</div>
+    </div>
+    <div class="tech-pill">
+      <div class="tech-name">Vanilla JS (ES6+)</div>
+      <div class="tech-desc">DOM manipulation, event delegation, template literals, array methods</div>
+    </div>
+    <div class="tech-pill">
+      <div class="tech-name">Chart.js 4.4</div>
+      <div class="tech-desc">Revenue line chart and category doughnut chart on the dashboard</div>
+    </div>
+    <div class="tech-pill">
+      <div class="tech-name">Google Fonts</div>
+      <div class="tech-desc">Playfair Display (headings) + DM Sans (body) via CDN</div>
+    </div>
+  </div>
+
+  <h3 class="sec-h2" data-num="3.3">Directory Structure</h3>
+  <div class="code-block avoid-break">BistroFlow/
+├── index.html              ← Login page (entry point)
+├── report.html             ← This document
+├── FRONTEND_SKILL.md       ← Design specification
+└── pages/
+    ├── register.html       ← Account registration
+    ├── home.html           ← Menu browsing (customer/waiter view)
+    ├── dashboard.html      ← Analytics dashboard
+    ├── order-form.html     ← New order creation
+    ├── orders.html         ← Order management table
+    └── menu.html           ← Menu item CRUD management</div>
+
+  <p>
+    Navigation between pages is achieved through standard <code class="code-inline">&lt;a href&gt;</code>
+    links in the sidebar. Pages within <code class="code-inline">pages/</code> use relative
+    <code class="code-inline">../</code> paths to reference the login page, ensuring portability
+    regardless of where the project folder is placed.
+  </p>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ SECTION 4: UI/UX DESIGN ═══ -->
+  <h2 class="sec-h1 page-break"><span class="sec-num">4.</span> UI/UX Design</h2>
+
+  <h3 class="sec-h2" data-num="4.1">Design Philosophy</h3>
+  <p>
+    The aesthetic direction for BistroFlow is <strong>Warm Artisanal × Modern Precision</strong> —
+    an intentional balance between the tactile warmth of a fine-dining establishment and the
+    operational sharpness demanded by a real-time management tool. This direction deliberately
+    avoids the generic blue-heavy, Inter-font, card-grid aesthetic that proliferates in template-based
+    SaaS applications.
+  </p>
+  <p>
+    Key design principles guiding every page decision were:
+  </p>
+  <ul>
+    <li><strong>Intentionality:</strong> Every visual element serves a purpose — no decorative noise.</li>
+    <li><strong>Hierarchy:</strong> Playfair Display headings immediately establish what a page is about; DM Sans body text supports readability in dense data views.</li>
+    <li><strong>Feedback:</strong> All interactive elements provide immediate visual feedback through hover states, active transitions, and status indicators.</li>
+    <li><strong>Consistency:</strong> The sidebar, topbar, card style, button styles, and form inputs are identical across all seven pages.</li>
+  </ul>
+
+  <h3 class="sec-h2" data-num="4.2">Color Palette and Typography</h3>
+
+  <div class="swatch-row avoid-break">
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#C8372D"></div>
+      <div><div class="swatch-name">Primary Red</div><div class="swatch-hex">#C8372D</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#A02820"></div>
+      <div><div class="swatch-name">Primary Dark</div><div class="swatch-hex">#A02820</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#F5E8E7"></div>
+      <div><div class="swatch-name">Primary Light</div><div class="swatch-hex">#F5E8E7</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#F4A72A"></div>
+      <div><div class="swatch-name">Accent Amber</div><div class="swatch-hex">#F4A72A</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#1A1208; border:1px solid #ccc"></div>
+      <div><div class="swatch-name">Espresso Dark</div><div class="swatch-hex">#1A1208</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#2D2010; border:1px solid #ccc"></div>
+      <div><div class="swatch-name">Sidebar Dark</div><div class="swatch-hex">#2D2010</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#F2EDE8"></div>
+      <div><div class="swatch-name">Gray Light</div><div class="swatch-hex">#F2EDE8</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#FFFDF9; border:1px solid #ddd"></div>
+      <div><div class="swatch-name">Warm White</div><div class="swatch-hex">#FFFDF9</div></div>
+    </div>
+  </div>
+
+  <p>
+    All colour values are defined as CSS custom properties in the <code class="code-inline">:root</code>
+    selector of every page, ensuring a single point of change for future rebranding. Bootstrap's default
+    colour system is suppressed and replaced entirely by this custom palette.
+  </p>
+
+  <p>
+    The typographic system pairs <strong>Playfair Display</strong> (a high-contrast serif typeface)
+    for all headings (h1–h4) and prominent numerical displays, with <strong>DM Sans</strong> (a
+    low-contrast geometric sans-serif) for all body text, labels, buttons, and interface copy.
+    This pairing creates a clear visual hierarchy that communicates both authority and approachability —
+    appropriate for a hospitality context.
+  </p>
+
+  <h3 class="sec-h2" data-num="4.3">Layout System</h3>
+  <p>
+    All inner pages (everything except <code class="code-inline">index.html</code> and
+    <code class="code-inline">register.html</code>) use a two-column fixed layout: a
+    <code class="code-inline">position: fixed</code> sidebar of width 250px on the left, and a
+    main content area with <code class="code-inline">margin-left: 250px</code> on the right. A
+    sticky topbar (64px tall) sits at the top of the main area, containing the page title,
+    breadcrumb, notification button, and user avatar.
+  </p>
+
+  <p>
+    At the 768px breakpoint, the sidebar receives
+    <code class="code-inline">transform: translateX(-250px)</code>, hiding it off-screen. The main
+    content area's left margin resets to zero. A hamburger button in the topbar applies an
+    <code class="code-inline">.open</code> class to restore the sidebar with a smooth CSS transition,
+    while a semi-transparent overlay captures clicks to dismiss it.
+  </p>
+
+  <h3 class="sec-h2" data-num="4.4">Page Descriptions</h3>
+
+  <div class="page-desc-card avoid-break">
+    <div class="pdc-header">
+      <div class="pdc-icon">🔐</div>
+      <div class="pdc-title">Login Page</div>
+      <div class="pdc-file">index.html</div>
+    </div>
+    <div class="pdc-body">
+      <p>A full-viewport split layout divides the screen into a dark left panel and a warm-white right panel. The left panel features animated floating menu cards, an inspirational quote, and key statistics. The right panel contains the login form with email and password fields, a "Remember me" checkbox, and a role-selector grid that pre-fills the email field based on the chosen role. Submitting the form redirects to the dashboard with a brief loading state.</p>
+      <ul class="pdc-features">
+        <li>Split-panel layout</li><li>Animated menu cards</li><li>Role quick-select</li><li>CSS fade-in</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-desc-card avoid-break">
+    <div class="pdc-header">
+      <div class="pdc-icon">📝</div>
+      <div class="pdc-title">Registration Page</div>
+      <div class="pdc-file">pages/register.html</div>
+    </div>
+    <div class="pdc-body">
+      <p>Mirrors the login split layout. The left panel presents four feature highlights (dashboard, orders, menu, teams). The right form collects first name, last name, email, restaurant name, role selection (pill buttons), password (with live strength indicator), and password confirmation. A terms acceptance checkbox is required before submission.</p>
+      <ul class="pdc-features">
+        <li>Password strength meter</li><li>Role pill selector</li><li>Feature showcase panel</li><li>Form validation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-desc-card avoid-break">
+    <div class="pdc-header">
+      <div class="pdc-icon">🏠</div>
+      <div class="pdc-title">Home — Menu Browse</div>
+      <div class="pdc-file">pages/home.html</div>
+    </div>
+    <div class="pdc-body">
+      <p>The customer-facing menu view. A full-width hero banner spans the top of the content area with the restaurant's daily menu statistics. Below, category filter pills allow narrowing by Starters, Mains, Desserts, Drinks, or Specials. Menu items are rendered as animated cards in a responsive CSS grid. Each card shows an emoji, category label, name, description, price, and an "Add" button. When items are added, a floating cart button animates in from the bottom-right showing item count and total.</p>
+      <ul class="pdc-features">
+        <li>Hero banner</li><li>Category filter</li><li>Animated item grid</li><li>Floating cart</li><li>sessionStorage cart</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-desc-card avoid-break">
+    <div class="pdc-header">
+      <div class="pdc-icon">📊</div>
+      <div class="pdc-title">Dashboard</div>
+      <div class="pdc-file">pages/dashboard.html</div>
+    </div>
+    <div class="pdc-body">
+      <p>The operational nerve-centre for managers. Four stat cards at the top display today's revenue ($1,847), active orders (12), table occupancy (57%), and average order value ($42.30), each with a change indicator (↑/↓). Below, a 2-column chart layout shows a weekly revenue line chart (with secondary orders axis) and a category orders doughnut chart, both rendered with Chart.js. The bottom section contains a recent orders table and a top-selling items sidebar with inline progress bars.</p>
+      <ul class="pdc-features">
+        <li>4 stat cards</li><li>Chart.js line chart</li><li>Doughnut chart</li><li>Live indicator</li><li>Top items</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-desc-card avoid-break">
+    <div class="pdc-header">
+      <div class="pdc-icon">➕</div>
+      <div class="pdc-title">New Order Form</div>
+      <div class="pdc-file">pages/order-form.html</div>
+    </div>
+    <div class="pdc-body">
+      <p>A side-by-side layout with an item picker on the left and a live order summary panel on the right. The picker features a real-time search input and category filter pills. Each menu item card shows quantity controls (+/−) and highlights when selected. The sticky summary panel shows table number, guest count, special instructions, all selected line items with unit prices and subtotals, a computed service charge (10%), and grand total. The Place Order button is disabled until at least one item is added.</p>
+      <ul class="pdc-features">
+        <li>Split picker layout</li><li>Live totals</li><li>Quantity controls</li><li>Sticky summary</li><li>Form validation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-desc-card avoid-break">
+    <div class="pdc-header">
+      <div class="pdc-icon">🗒️</div>
+      <div class="pdc-title">Orders List</div>
+      <div class="pdc-file">pages/orders.html</div>
+    </div>
+    <div class="pdc-body">
+      <p>A full-featured order management table with a multi-control filter bar at the top. Filters include a text search (by order ID, table, or waiter name), a table-number dropdown, a date picker, and status pill buttons (All / Pending / Preparing / Served / Done / Cancelled). Each status pill adopts the colour of its corresponding badge when active. The table displays 12 sample orders with Order ID, Table, item chips, total, waiter, status badge, time, and Update / Cancel action buttons. Clicking "Update" advances the order to the next status in the workflow.</p>
+      <ul class="pdc-features">
+        <li>Multi-filter bar</li><li>Status pills</li><li>Inline status update</li><li>Pagination</li><li>Live filtering</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-desc-card avoid-break">
+    <div class="pdc-header">
+      <div class="pdc-icon">🍽️</div>
+      <div class="pdc-title">Menu Management</div>
+      <div class="pdc-file">pages/menu.html</div>
+    </div>
+    <div class="pdc-body">
+      <p>The administrative menu editor. Four mini-stat cards at the top summarise total items (14), available items (12), categories (5), and average price ($15.40). A search input and category dropdown filter the item table below. Each table row shows an emoji icon, item name with description, category badge, price, an availability toggle switch, and Edit / Delete action buttons. The "Add New Item" button opens a modal with fields for name, category, price, description, and an emoji picker grid. The same modal handles edit mode with pre-populated fields.</p>
+      <ul class="pdc-features">
+        <li>Mini stats</li><li>Availability toggle</li><li>Add/Edit modal</li><li>Emoji picker</li><li>Confirm-delete</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ SECTION 5: FRONTEND IMPLEMENTATION ═══ -->
+  <h2 class="sec-h1 page-break"><span class="sec-num">5.</span> Frontend Implementation</h2>
+
+  <h3 class="sec-h2" data-num="5.1">HTML Structure</h3>
+  <p>
+    Each inner page follows a consistent three-part HTML skeleton:
+  </p>
+  <div class="code-block avoid-break">&lt;body&gt;
+  &lt;aside class="sidebar" id="sidebar"&gt;
+    &lt;!-- Brand, nav links, user footer --&gt;
+  &lt;/aside&gt;
+  &lt;div class="sidebar-overlay" id="overlay"&gt;&lt;/div&gt;
+
+  &lt;div class="main-wrapper"&gt;
+    &lt;div class="topbar"&gt;
+      &lt;!-- Hamburger, page title, breadcrumb, notif, avatar --&gt;
+    &lt;/div&gt;
+    &lt;div class="page-content"&gt;
+      &lt;!-- Page-specific content --&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/body&gt;</div>
+
+  <p>
+    Semantic HTML elements are used throughout: <code class="code-inline">&lt;aside&gt;</code>
+    for the sidebar, <code class="code-inline">&lt;nav&gt;</code> for navigation lists,
+    <code class="code-inline">&lt;main&gt;</code>-equivalent div wrappers, and properly
+    labelled <code class="code-inline">&lt;table&gt;</code> elements with
+    <code class="code-inline">&lt;thead&gt;</code>/<code class="code-inline">&lt;tbody&gt;</code>
+    sections for all data tables.
+  </p>
+
+  <h3 class="sec-h2" data-num="5.2">CSS Architecture</h3>
+  <p>
+    The CSS is structured in layers within each page's <code class="code-inline">&lt;style&gt;</code>
+    block:
+  </p>
+  <ol>
+    <li><strong>Custom Properties Layer</strong> — All design tokens defined in <code class="code-inline">:root</code>.</li>
+    <li><strong>Reset Layer</strong> — Minimal <code class="code-inline">box-sizing: border-box</code> universal reset.</li>
+    <li><strong>Layout Layer</strong> — Sidebar, main-wrapper, topbar, page-content positioning.</li>
+    <li><strong>Component Layer</strong> — Cards, buttons, badges, tables, forms.</li>
+    <li><strong>Page-Specific Layer</strong> — Styles unique to that page (e.g., hero banner on home.html, chart containers on dashboard.html).</li>
+    <li><strong>Animation Layer</strong> — Keyframe definitions and delay utilities.</li>
+    <li><strong>Responsive Layer</strong> — All <code class="code-inline">@media (max-width: 768px)</code> overrides.</li>
+  </ol>
+
+  <p>
+    Bootstrap 5 is loaded from CDN but its default component styles are overridden at every
+    touch-point. Notably, <code class="code-inline">.btn-primary</code> is completely redefined to
+    use <code class="code-inline">var(--primary)</code> rather than Bootstrap's default blue, and all
+    form inputs receive custom focus states that replace Bootstrap's blue outline with the red
+    primary colour shadow.
+  </p>
+
+  <p>
+    All interactive elements use the transition timing function
+    <code class="code-inline">cubic-bezier(0.4, 0, 0.2, 1)</code> — the Material Design "standard"
+    easing curve — applied over 250ms, giving interactions a natural deceleration feel without
+    sluggishness.
+  </p>
+
+  <h3 class="sec-h2" data-num="5.3">JavaScript Functionality</h3>
+  <p>
+    JavaScript is written as vanilla ES6+ without any framework or bundler. Key patterns used:
+  </p>
+  <ul>
+    <li><strong>Data arrays as state:</strong> Menu items, orders, and table data are stored as JavaScript objects in module-scope arrays. Functions mutate these arrays and re-render the relevant DOM sections.</li>
+    <li><strong>Template literal rendering:</strong> HTML for dynamic sections (menu grids, order lines, table rows) is generated using <code class="code-inline">Array.map().join('')</code> and injected via <code class="code-inline">innerHTML</code>.</li>
+    <li><strong>Event delegation:</strong> Click handlers are placed on container elements and use <code class="code-inline">onclick</code> inline attributes referencing named global functions, keeping the event model simple and debuggable.</li>
+    <li><strong>SessionStorage:</strong> Cart contents on the home page are persisted to <code class="code-inline">sessionStorage</code> so they survive navigation to the order form.</li>
+    <li><strong>Chart.js integration:</strong> The dashboard page instantiates two Chart.js instances after DOMContentLoaded with custom colour configurations that match the design system.</li>
+  </ul>
+
+  <h3 class="sec-h2" data-num="5.4">Responsive Design</h3>
+  <p>
+    Responsive behaviour is achieved through a combination of CSS Grid, Flexbox, and a single
+    breakpoint at 768px. The following adaptations activate at mobile widths:
+  </p>
+  <table class="report-table avoid-break">
+    <thead>
+      <tr><th>Element</th><th>Desktop (≥769px)</th><th>Mobile (≤768px)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Sidebar</td><td>Fixed, always visible, 250px wide</td><td>Hidden off-screen; toggled via hamburger + overlay</td></tr>
+      <tr><td>Main wrapper</td><td><code>margin-left: 250px</code></td><td><code>margin-left: 0</code></td></tr>
+      <tr><td>Dashboard stats</td><td>4-column grid</td><td>2-column grid</td></tr>
+      <tr><td>Dashboard charts</td><td>2-column (2fr + 1fr)</td><td>Single column stacked</td></tr>
+      <tr><td>Order form</td><td>Side-by-side picker + summary</td><td>Stacked, full-width each</td></tr>
+      <tr><td>Menu item grid</td><td>Auto-fill, min 220px</td><td>Auto-fill, min 160px</td></tr>
+      <tr><td>Data tables</td><td>Full columns visible</td><td>Horizontal scroll with <code>overflow-x: auto</code></td></tr>
+      <tr><td>Page content padding</td><td>28px 32px</td><td>20px 16px</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ SECTION 6: ER DIAGRAM ═══ -->
+  <h2 class="sec-h1 page-break"><span class="sec-num">6.</span> Entity-Relationship Diagram</h2>
+
+  <p>
+    Although BistroFlow is a front-end prototype, it was designed with a clearly defined
+    underlying data model to ensure that future back-end integration can proceed without
+    architectural rework. The model comprises six entities representing the core domain objects
+    of a restaurant ordering system.
+  </p>
+
+  <h3 class="sec-h2" data-num="6.1">Entity Descriptions</h3>
+
+  <table class="report-table avoid-break">
+    <thead>
+      <tr><th>Entity</th><th>Description</th><th>Key Attributes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Users</strong></td>
+        <td>System users — staff who interact with the application. Each user has a defined role that determines their access level.</td>
+        <td>UserID (PK), Name, Email, PasswordHash, Role, IsActive, CreatedAt</td>
+      </tr>
+      <tr>
+        <td><strong>Tables</strong></td>
+        <td>Physical dining tables within the restaurant. Each table has a capacity and a status reflecting its current occupancy.</td>
+        <td>TableID (PK), TableNumber, Capacity, Status</td>
+      </tr>
+      <tr>
+        <td><strong>Categories</strong></td>
+        <td>Menu item categories used for filtering and organisation. Examples: Starters, Mains, Desserts, Drinks, Specials.</td>
+        <td>CategoryID (PK), Name, SortOrder</td>
+      </tr>
+      <tr>
+        <td><strong>MenuItems</strong></td>
+        <td>Individual dishes or beverages available for ordering. Each item belongs to exactly one category and carries a price and availability flag.</td>
+        <td>ItemID (PK), CategoryID (FK), Name, Description, Price, EmojiIcon, IsAvailable, CreatedAt</td>
+      </tr>
+      <tr>
+        <td><strong>Orders</strong></td>
+        <td>A single order placed at a specific table by a staff member. An order moves through a defined status workflow: Pending → Preparing → Served → Done (or Cancelled).</td>
+        <td>OrderID (PK), TableID (FK), UserID (FK), OrderNumber, Status, TotalAmount, ServiceCharge, SpecialNote, CreatedAt, UpdatedAt</td>
+      </tr>
+      <tr>
+        <td><strong>OrderItems</strong></td>
+        <td>The individual line items within an order. Bridges the Orders and MenuItems entities, capturing the quantity and price at the time of ordering.</td>
+        <td>OrderItemID (PK), OrderID (FK), ItemID (FK), Quantity, UnitPrice, Subtotal</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="sec-h2" data-num="6.2">Relationships</h3>
+
+  <ul>
+    <li><strong>Users → Orders (1:N)</strong> — One user can create many orders over their working shift, but each order is created by exactly one user.</li>
+    <li><strong>Tables → Orders (1:N)</strong> — One table can have multiple orders during a service period (e.g., sequential covers), but each order is associated with exactly one table at a point in time.</li>
+    <li><strong>Orders → OrderItems (1:N)</strong> — One order contains one or more line items. An order item belongs to exactly one order.</li>
+    <li><strong>MenuItems → OrderItems (1:N)</strong> — One menu item can appear as a line item in many different orders. Each order item references exactly one menu item.</li>
+    <li><strong>Categories → MenuItems (1:N)</strong> — One category classifies many menu items. Each menu item belongs to exactly one category.</li>
+  </ul>
+
+  <h3 class="sec-h2" data-num="6.3">ER Diagram</h3>
+
+  <div class="er-container avoid-break">
+    <svg viewBox="0 0 840 490" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, Arial, sans-serif">
+      <defs>
+        <marker id="arrowhead" markerWidth="9" markerHeight="6" refX="9" refY="3" orient="auto">
+          <polygon points="0 0, 9 3, 0 6" fill="#9E948E"/>
+        </marker>
+      </defs>
+
+      <!-- ── CONNECTION LINES (drawn first, behind boxes) ── -->
+
+      <!-- Users → Orders (1:N) -->
+      <line x1="178" y1="108" x2="310" y2="228" stroke="#C8D8D7" stroke-width="1.8" marker-end="url(#arrowhead)"/>
+      <text x="218" y="155" font-size="10" fill="#6B6560" font-weight="700">1</text>
+      <text x="293" y="212" font-size="10" fill="#C8372D" font-weight="700">N</text>
+
+      <!-- Tables → Orders (1:N) -->
+      <line x1="178" y1="358" x2="325" y2="318" stroke="#C8D8D7" stroke-width="1.8" marker-end="url(#arrowhead)"/>
+      <text x="188" y="350" font-size="10" fill="#6B6560" font-weight="700">1</text>
+      <text x="307" y="330" font-size="10" fill="#C8372D" font-weight="700">N</text>
+
+      <!-- Orders → OrderItems (1:N) -->
+      <line x1="492" y1="228" x2="592" y2="136" stroke="#C8D8D7" stroke-width="1.8" marker-end="url(#arrowhead)"/>
+      <text x="514" y="210" font-size="10" fill="#6B6560" font-weight="700">1</text>
+      <text x="574" y="152" font-size="10" fill="#C8372D" font-weight="700">N</text>
+
+      <!-- MenuItems → OrderItems (1:N): vertical line on right side of both -->
+      <line x1="758" y1="272" x2="758" y2="218" stroke="#C8D8D7" stroke-width="1.8" marker-end="url(#arrowhead)"/>
+      <text x="763" y="268" font-size="10" fill="#6B6560" font-weight="700">1</text>
+      <text x="763" y="228" font-size="10" fill="#C8372D" font-weight="700">N</text>
+
+      <!-- Categories → MenuItems (1:N) -->
+      <line x1="474" y1="428" x2="592" y2="385" stroke="#C8D8D7" stroke-width="1.8" marker-end="url(#arrowhead)"/>
+      <text x="484" y="423" font-size="10" fill="#6B6560" font-weight="700">1</text>
+      <text x="574" y="395" font-size="10" fill="#C8372D" font-weight="700">N</text>
+
+      <!-- Relationship labels (midpoints) -->
+      <text x="233" y="176" font-size="9" fill="#9E948E" font-style="italic">creates</text>
+      <text x="212" y="345" font-size="9" fill="#9E948E" font-style="italic">assigned to</text>
+      <text x="514" y="172" font-size="9" fill="#9E948E" font-style="italic">contains</text>
+      <text x="765" y="248" font-size="9" fill="#9E948E" font-style="italic">in</text>
+      <text x="511" y="415" font-size="9" fill="#9E948E" font-style="italic">classifies</text>
+
+      <!-- ── ENTITY: Users ── -->
+      <g>
+        <rect x="18" y="18" width="160" height="180" rx="7" fill="white" stroke="#DDD6CF" stroke-width="1.5"/>
+        <rect x="18" y="18" width="160" height="34" rx="7" fill="#C8372D"/>
+        <rect x="18" y="35" width="160" height="17" fill="#C8372D"/>
+        <text x="98" y="40" text-anchor="middle" fill="white" font-weight="700" font-size="13" font-family="Playfair Display, Georgia, serif">Users</text>
+        <line x1="18" y1="52" x2="178" y2="52" stroke="#DDD6CF" stroke-width="1"/>
+        <text x="30" y="70"  font-size="10.5" fill="#1A1208" font-weight="700" text-decoration="underline">UserID (PK)</text>
+        <text x="30" y="87"  font-size="10.5" fill="#6B6560">Name</text>
+        <text x="30" y="104" font-size="10.5" fill="#6B6560">Email</text>
+        <text x="30" y="121" font-size="10.5" fill="#6B6560">PasswordHash</text>
+        <text x="30" y="138" font-size="10.5" fill="#6B6560">Role</text>
+        <text x="30" y="155" font-size="10.5" fill="#6B6560">IsActive</text>
+        <text x="30" y="172" font-size="10.5" fill="#6B6560">CreatedAt</text>
+        <text x="30" y="189" font-size="10.5" fill="#6B6560">UpdatedAt</text>
+      </g>
+
+      <!-- ── ENTITY: Tables ── -->
+      <g>
+        <rect x="18" y="298" width="160" height="120" rx="7" fill="white" stroke="#DDD6CF" stroke-width="1.5"/>
+        <rect x="18" y="298" width="160" height="34" rx="7" fill="#C8372D"/>
+        <rect x="18" y="315" width="160" height="17" fill="#C8372D"/>
+        <text x="98" y="320" text-anchor="middle" fill="white" font-weight="700" font-size="13" font-family="Playfair Display, Georgia, serif">Tables</text>
+        <line x1="18" y1="332" x2="178" y2="332" stroke="#DDD6CF" stroke-width="1"/>
+        <text x="30" y="350" font-size="10.5" fill="#1A1208" font-weight="700" text-decoration="underline">TableID (PK)</text>
+        <text x="30" y="367" font-size="10.5" fill="#6B6560">TableNumber</text>
+        <text x="30" y="384" font-size="10.5" fill="#6B6560">Capacity</text>
+        <text x="30" y="401" font-size="10.5" fill="#6B6560">Status</text>
+      </g>
+
+      <!-- ── ENTITY: Orders ── -->
+      <g>
+        <rect x="308" y="115" width="184" height="228" rx="7" fill="white" stroke="#DDD6CF" stroke-width="1.5"/>
+        <rect x="308" y="115" width="184" height="34" rx="7" fill="#C8372D"/>
+        <rect x="308" y="132" width="184" height="17" fill="#C8372D"/>
+        <text x="400" y="137" text-anchor="middle" fill="white" font-weight="700" font-size="13" font-family="Playfair Display, Georgia, serif">Orders</text>
+        <line x1="308" y1="149" x2="492" y2="149" stroke="#DDD6CF" stroke-width="1"/>
+        <text x="320" y="167" font-size="10.5" fill="#1A1208" font-weight="700" text-decoration="underline">OrderID (PK)</text>
+        <text x="320" y="184" font-size="10.5" fill="#6B6560" font-style="italic">TableID (FK)</text>
+        <text x="320" y="201" font-size="10.5" fill="#6B6560" font-style="italic">UserID (FK)</text>
+        <text x="320" y="218" font-size="10.5" fill="#6B6560">OrderNumber</text>
+        <text x="320" y="235" font-size="10.5" fill="#6B6560">Status</text>
+        <text x="320" y="252" font-size="10.5" fill="#6B6560">TotalAmount</text>
+        <text x="320" y="269" font-size="10.5" fill="#6B6560">ServiceCharge</text>
+        <text x="320" y="286" font-size="10.5" fill="#6B6560">SpecialNote</text>
+        <text x="320" y="303" font-size="10.5" fill="#6B6560">CreatedAt</text>
+        <text x="320" y="320" font-size="10.5" fill="#6B6560">UpdatedAt</text>
+      </g>
+
+      <!-- ── ENTITY: OrderItems ── -->
+      <g>
+        <rect x="590" y="48" width="172" height="170" rx="7" fill="white" stroke="#DDD6CF" stroke-width="1.5"/>
+        <rect x="590" y="48" width="172" height="34" rx="7" fill="#C8372D"/>
+        <rect x="590" y="65" width="172" height="17" fill="#C8372D"/>
+        <text x="676" y="70" text-anchor="middle" fill="white" font-weight="700" font-size="13" font-family="Playfair Display, Georgia, serif">OrderItems</text>
+        <line x1="590" y1="82" x2="762" y2="82" stroke="#DDD6CF" stroke-width="1"/>
+        <text x="602" y="100" font-size="10.5" fill="#1A1208" font-weight="700" text-decoration="underline">OrderItemID (PK)</text>
+        <text x="602" y="117" font-size="10.5" fill="#6B6560" font-style="italic">OrderID (FK)</text>
+        <text x="602" y="134" font-size="10.5" fill="#6B6560" font-style="italic">ItemID (FK)</text>
+        <text x="602" y="151" font-size="10.5" fill="#6B6560">Quantity</text>
+        <text x="602" y="168" font-size="10.5" fill="#6B6560">UnitPrice</text>
+        <text x="602" y="185" font-size="10.5" fill="#6B6560">Subtotal</text>
+      </g>
+
+      <!-- ── ENTITY: MenuItems ── -->
+      <g>
+        <rect x="590" y="272" width="172" height="188" rx="7" fill="white" stroke="#DDD6CF" stroke-width="1.5"/>
+        <rect x="590" y="272" width="172" height="34" rx="7" fill="#C8372D"/>
+        <rect x="590" y="289" width="172" height="17" fill="#C8372D"/>
+        <text x="676" y="294" text-anchor="middle" fill="white" font-weight="700" font-size="13" font-family="Playfair Display, Georgia, serif">MenuItems</text>
+        <line x1="590" y1="306" x2="762" y2="306" stroke="#DDD6CF" stroke-width="1"/>
+        <text x="602" y="324" font-size="10.5" fill="#1A1208" font-weight="700" text-decoration="underline">ItemID (PK)</text>
+        <text x="602" y="341" font-size="10.5" fill="#6B6560" font-style="italic">CategoryID (FK)</text>
+        <text x="602" y="358" font-size="10.5" fill="#6B6560">Name</text>
+        <text x="602" y="375" font-size="10.5" fill="#6B6560">Description</text>
+        <text x="602" y="392" font-size="10.5" fill="#6B6560">Price</text>
+        <text x="602" y="409" font-size="10.5" fill="#6B6560">EmojiIcon</text>
+        <text x="602" y="426" font-size="10.5" fill="#6B6560">IsAvailable</text>
+        <text x="602" y="443" font-size="10.5" fill="#6B6560">CreatedAt</text>
+      </g>
+
+      <!-- ── ENTITY: Categories ── -->
+      <g>
+        <rect x="308" y="388" width="166" height="95" rx="7" fill="white" stroke="#DDD6CF" stroke-width="1.5"/>
+        <rect x="308" y="388" width="166" height="34" rx="7" fill="#C8372D"/>
+        <rect x="308" y="405" width="166" height="17" fill="#C8372D"/>
+        <text x="391" y="410" text-anchor="middle" fill="white" font-weight="700" font-size="13" font-family="Playfair Display, Georgia, serif">Categories</text>
+        <line x1="308" y1="422" x2="474" y2="422" stroke="#DDD6CF" stroke-width="1"/>
+        <text x="320" y="440" font-size="10.5" fill="#1A1208" font-weight="700" text-decoration="underline">CategoryID (PK)</text>
+        <text x="320" y="457" font-size="10.5" fill="#6B6560">Name</text>
+        <text x="320" y="474" font-size="10.5" fill="#6B6560">SortOrder</text>
+      </g>
+    </svg>
+
+    <div class="er-legend">
+      <div class="er-leg-item">
+        <span style="font-weight:700;text-decoration:underline;font-size:0.8rem;">Underlined</span>
+        <span>= Primary Key (PK)</span>
+      </div>
+      <div class="er-leg-item">
+        <span style="font-style:italic;font-size:0.8rem;">Italic</span>
+        <span>= Foreign Key (FK)</span>
+      </div>
+      <div class="er-leg-item">
+        <span style="color:#6B6560;font-weight:700;font-size:0.8rem;">1</span>
+        <span>= "One" side</span>
+      </div>
+      <div class="er-leg-item">
+        <span style="color:#C8372D;font-weight:700;font-size:0.8rem;">N</span>
+        <span>= "Many" side</span>
+      </div>
+    </div>
+  </div>
+  <p class="fig-cap">Figure 1 — Entity-Relationship Diagram for the BistroFlow Restaurant Ordering System</p>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ SECTION 7: TESTING ═══ -->
+  <h2 class="sec-h1 page-break"><span class="sec-num">7.</span> Testing and Evaluation</h2>
+
+  <h3 class="sec-h2" data-num="7.1">Testing Strategy</h3>
+  <p>
+    Given the prototype nature of this project, testing was conducted manually across three
+    dimensions: <strong>functional testing</strong> (does each feature behave as specified?),
+    <strong>responsive testing</strong> (does the layout adapt correctly at each breakpoint?),
+    and <strong>cross-browser testing</strong> (does the application render consistently across
+    major browsers?). Test cases were derived directly from the functional requirements defined
+    in Section 2, ensuring complete traceability.
+  </p>
+  <p>
+    All tests were executed using Google Chrome DevTools, with responsive testing performed using
+    the built-in device emulator targeting iPhone SE (375px), iPad Air (820px), and desktop
+    (1440px) viewports.
+  </p>
+
+  <h3 class="sec-h2" data-num="7.2">Test Cases</h3>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width:52px">TC #</th>
+        <th style="width:90px">Page / Feature</th>
+        <th>Test Description</th>
+        <th>Expected Result</th>
+        <th style="width:52px">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>TC-01</td><td>Login</td><td>Submit form with pre-filled valid credentials</td><td>Redirect to dashboard.html after brief loading state</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-02</td><td>Login</td><td>Click each role button (Admin, Waiter, Kitchen, Cashier)</td><td>Email field updates to corresponding role email; button highlights</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-03</td><td>Register</td><td>Type progressively stronger password</td><td>Strength bar segments fill from red → amber → green in real time</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-04</td><td>Register</td><td>Submit without accepting Terms of Service</td><td>Alert dialog appears; form does not submit</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-05</td><td>Register</td><td>Select different role pills</td><td>Active pill highlights in red; previous selection clears</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-06</td><td>Home</td><td>Click category filter pill (e.g. Desserts)</td><td>Grid updates to show only dessert items; count label reflects filter</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-07</td><td>Home</td><td>Add an item to cart</td><td>Button changes to "✓ Added"; cart float button animates in from bottom-right</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-08</td><td>Home</td><td>Add multiple items; check cart total</td><td>Cart count and total price update correctly for each addition</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-09</td><td>Dashboard</td><td>Load page and observe stat cards</td><td>Four cards fade in with staggered 80ms delay; values display correctly</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-10</td><td>Dashboard</td><td>Inspect revenue chart</td><td>Line chart renders with red revenue line and amber orders line on dual Y-axes</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-11</td><td>Dashboard</td><td>Inspect category doughnut chart</td><td>Doughnut chart renders with 5-colour segments and bottom legend</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-12</td><td>Order Form</td><td>Type in search input</td><td>Item grid filters in real time; non-matching items disappear</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-13</td><td>Order Form</td><td>Use +/− quantity controls</td><td>Order summary line items and totals (subtotal, service, grand) update instantly</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-14</td><td>Order Form</td><td>Attempt to submit with no items</td><td>"Place Order" button remains disabled (greyed out)</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-15</td><td>Order Form</td><td>Submit order with items selected</td><td>Success toast appears; redirect to orders.html after 1.8 seconds</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-16</td><td>Orders</td><td>Type in search box</td><td>Table filters to matching Order IDs, table numbers, or waiter names</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-17</td><td>Orders</td><td>Click status pill (e.g. "Pending")</td><td>Table shows only Pending orders; pill adopts Pending badge colour</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-18</td><td>Orders</td><td>Click "Update" on a Pending order</td><td>Order status advances to "Preparing"; badge colour updates</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-19</td><td>Orders</td><td>Click "Cancel" on an active order</td><td>Order status changes to "Cancelled"; badge changes to red</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-20</td><td>Menu Mgmt</td><td>Click "Add New Item"</td><td>Modal opens with empty fields; emoji picker grid displays</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-21</td><td>Menu Mgmt</td><td>Fill modal and save new item</td><td>Item appears at bottom of table; total count increments</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-22</td><td>Menu Mgmt</td><td>Click "Edit" on an existing item</td><td>Modal opens with item's current values pre-populated; correct emoji selected</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-23</td><td>Menu Mgmt</td><td>Toggle availability switch</td><td>Slider animates to off; label changes to "Unavailable"; active count decrements</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-24</td><td>Menu Mgmt</td><td>Click "Delete" on an item</td><td>Confirm dialog appears; on confirmation, item is removed from table</td><td class="pass">Pass</td></tr>
+      <tr><td>TC-25</td><td>Navigation</td><td>Click each sidebar link on every page</td><td>Correct page loads; active link is highlighted in primary red</td><td class="pass">Pass</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sec-h2" data-num="7.3">Browser and Responsive Testing</h3>
+
+  <table class="report-table avoid-break">
+    <thead>
+      <tr><th>Browser / Device</th><th>Version Tested</th><th>Rendering</th><th>Functionality</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Google Chrome</td><td>124 (Desktop)</td><td class="pass">✓ Correct</td><td class="pass">✓ Full</td><td>Primary development browser</td></tr>
+      <tr><td>Mozilla Firefox</td><td>125 (Desktop)</td><td class="pass">✓ Correct</td><td class="pass">✓ Full</td><td>Chart.js renders correctly</td></tr>
+      <tr><td>Microsoft Edge</td><td>124 (Desktop)</td><td class="pass">✓ Correct</td><td class="pass">✓ Full</td><td>Chromium-based; identical to Chrome</td></tr>
+      <tr><td>Apple Safari</td><td>17 (macOS)</td><td class="pass">✓ Correct</td><td class="pass">✓ Full</td><td>Emoji rendering varies slightly by OS</td></tr>
+      <tr><td>Chrome (iPhone SE)</td><td>375px viewport</td><td class="pass">✓ Correct</td><td class="pass">✓ Full</td><td>Sidebar collapses; hamburger functional</td></tr>
+      <tr><td>Chrome (iPad Air)</td><td>820px viewport</td><td class="pass">✓ Correct</td><td class="pass">✓ Full</td><td>Single-column charts; 2×2 stats grid</td></tr>
+      <tr><td>Chrome (1440px)</td><td>Full desktop</td><td class="pass">✓ Correct</td><td class="pass">✓ Full</td><td>Full sidebar + all multi-column grids</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Note on print rendering:</strong> This report (report.html) was tested in Chrome's
+    built-in PDF print dialog (<em>File → Print → Save as PDF</em>). All <code class="code-inline">@media print</code>
+    rules were verified: the cover page prints on its own page, section page-breaks occur at the
+    correct points, the ER diagram SVG renders with colour, and no content is clipped at A4 margins.
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ SECTION 8: CONCLUSION ═══ -->
+  <h2 class="sec-h1 page-break"><span class="sec-num">8.</span> Conclusion</h2>
+
+  <h3 class="sec-h2" data-num="8.1">Summary of Achievements</h3>
+  <p>
+    This project successfully delivered a complete, production-grade front-end prototype for
+    the BistroFlow Restaurant Ordering System. Seven fully interconnected pages were designed
+    and implemented, covering the complete spectrum of restaurant management workflows: user
+    authentication, menu browsing, order creation, order management, operational analytics,
+    and menu administration. The prototype comprises approximately 3,300 lines of original
+    HTML, CSS, and JavaScript, with no front-end framework dependencies beyond Bootstrap 5
+    and Chart.js.
+  </p>
+  <p>
+    All 25 functional test cases passed on the first evaluation. The application renders correctly
+    across four major browsers and three device classes. The CSS design system — built on custom
+    properties, a warm espresso-and-red colour palette, and a Playfair Display / DM Sans
+    typographic pairing — produces a visually distinctive interface that differentiates BistroFlow
+    from generic template-based designs.
+  </p>
+
+  <h3 class="sec-h2" data-num="8.2">Challenges Encountered</h3>
+  <p>
+    The primary technical challenge was maintaining visual consistency across seven independently
+    styled pages without a shared CSS file or build system. This was resolved by defining a
+    canonical CSS block (custom properties, sidebar, topbar, shared components) that was reproduced
+    precisely in each page — a discipline that highlighted the value of CSS preprocessors or
+    component frameworks for larger-scale projects.
+  </p>
+  <p>
+    A secondary challenge was implementing the Chart.js dashboard charts in a way that honoured the
+    custom colour system without using Chart.js's default colour palette. This required overriding
+    multiple configuration options (dataset colours, grid line colours, tick font families) to
+    produce charts that felt native to the BistroFlow design system rather than alien to it.
+  </p>
+
+  <h3 class="sec-h2" data-num="8.3">Limitations</h3>
+  <p>
+    As a front-end prototype, BistroFlow has several inherent limitations that would need to be
+    addressed before production deployment:
+  </p>
+  <ul>
+    <li>Data is held in JavaScript memory only — no persistence between sessions.</li>
+    <li>Authentication is entirely simulated — no real credential validation or session management.</li>
+    <li>Real-time features (live order updates between kitchen and front-of-house) would require WebSocket integration.</li>
+    <li>The prototype has no back-end API, payment processing, receipt printing, or reporting exports.</li>
+    <li>Accessibility has been partially addressed (semantic HTML, button labels) but a full WCAG 2.1 AA audit has not been conducted.</li>
+  </ul>
+
+  <h3 class="sec-h2" data-num="8.4">Future Work</h3>
+  <p>
+    A natural progression of this project would involve back-end integration using a Node.js/Express
+    or Django REST Framework API backed by a PostgreSQL database implementing the ER model described
+    in Section 6. The front-end could be migrated to a React application to benefit from component
+    reuse, state management (Redux or Zustand), and routing — eliminating the CSS duplication
+    inherent in the current MPA architecture.
+  </p>
+  <p>
+    Additional front-end features worth pursuing include: a kitchen display system (KDS) view
+    with auto-refreshing order queue, a table floor-plan visual editor, receipt generation and
+    printing, export of orders and revenue data to CSV/PDF, and push notification support for
+    new orders via the Web Push API.
+  </p>
+
+  <div class="sec-divider"></div>
+
+  <!-- ═══ REFERENCES ═══ -->
+  <h2 class="sec-h1"><span class="sec-num" style="color:var(--gray)">—</span> References</h2>
+
+  <ul class="ref-list">
+    <li>
+      <span class="ref-num">[1]</span>
+      Bootstrap Team. (2023). <em>Bootstrap 5.3 Documentation</em>. The Bootstrap Authors.
+      Available at: https://getbootstrap.com/docs/5.3/
+    </li>
+    <li>
+      <span class="ref-num">[2]</span>
+      Chart.js Contributors. (2023). <em>Chart.js 4.4 Documentation</em>. Chart.js.
+      Available at: https://www.chartjs.org/docs/latest/
+    </li>
+    <li>
+      <span class="ref-num">[3]</span>
+      Google Fonts. (2024). <em>Playfair Display — Type Specimen</em>. Google LLC.
+      Available at: https://fonts.google.com/specimen/Playfair+Display
+    </li>
+    <li>
+      <span class="ref-num">[4]</span>
+      Nielsen, J. (1994). <em>10 Usability Heuristics for User Interface Design</em>. Nielsen Norman Group.
+      Available at: https://www.nngroup.com/articles/ten-usability-heuristics/
+    </li>
+    <li>
+      <span class="ref-num">[5]</span>
+      MDN Web Docs. (2024). <em>CSS Custom Properties (Variables)</em>. Mozilla Foundation.
+      Available at: https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties
+    </li>
+    <li>
+      <span class="ref-num">[6]</span>
+      W3C. (2018). <em>Web Content Accessibility Guidelines (WCAG) 2.1</em>.
+      World Wide Web Consortium. Available at: https://www.w3.org/TR/WCAG21/
+    </li>
+    <li>
+      <span class="ref-num">[7]</span>
+      Hoober, S. (2013). <em>How Do Users Really Hold Mobile Devices?</em>. UXmatters.
+      Available at: https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php
+    </li>
+    <li>
+      <span class="ref-num">[8]</span>
+      Elmasri, R., &amp; Navathe, S. B. (2015). <em>Fundamentals of Database Systems</em> (7th ed.).
+      Pearson Education.
+    </li>
+    <li>
+      <span class="ref-num">[9]</span>
+      Coyier, C. (2022). <em>A Complete Guide to Flexbox</em>. CSS-Tricks.
+      Available at: https://css-tricks.com/snippets/css/a-guide-to-flexbox/
+    </li>
+    <li>
+      <span class="ref-num">[10]</span>
+      Material Design Team. (2022). <em>Motion — Easing and Duration</em>. Google LLC.
+      Available at: https://m3.material.io/styles/motion/easing-and-duration/applying-easing
+    </li>
+  </ul>
+
+  <div style="height: 40px;"></div>
+
+</div><!-- /.inner -->
+</div><!-- /.doc -->
+</body>
+</html>

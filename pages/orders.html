@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BistroFlow — Orders</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary:       #C8372D;
+      --primary-dark:  #A02820;
+      --primary-light: #F5E8E7;
+      --accent:        #F4A72A;
+      --dark:          #1A1208;
+      --dark2:         #2D2010;
+      --gray:          #6B6560;
+      --gray-light:    #F2EDE8;
+      --white:         #FFFDF9;
+      --success:       #2D7A4F;
+      --warning:       #E07B39;
+      --sidebar-width: 250px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--gray-light); min-height: 100vh; }
+
+    /* ══════════ SIDEBAR ══════════ */
+    .sidebar { position: fixed; top: 0; left: 0; width: var(--sidebar-width); height: 100vh; background: var(--dark); display: flex; flex-direction: column; z-index: 200; transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+    .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+    .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .brand-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--white); line-height: 1.1; }
+    .brand-sub  { font-size: 0.68rem; color: rgba(255,255,255,0.30); margin-top: 1px; }
+    .sidebar-nav { flex: 1; padding: 14px 10px; overflow-y: auto; scrollbar-width: none; }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+    .nav-section { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; color: rgba(255,255,255,0.22); padding: 14px 10px 4px; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: all 0.2s ease; margin-bottom: 1px; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: var(--white); text-decoration: none; }
+    .nav-item.active { background: var(--primary); color: var(--white); }
+    .nav-icon { font-size: 0.95rem; width: 20px; text-align: center; flex-shrink: 0; }
+    .sidebar-footer { padding: 16px 18px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .ua { width: 34px; height: 34px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: white; flex-shrink: 0; }
+    .un { font-size: 0.82rem; font-weight: 600; color: var(--white); line-height: 1.1; }
+    .ur { font-size: 0.68rem; color: rgba(255,255,255,0.35); margin-top: 1px; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 190; }
+    .sidebar-overlay.show { display: block; }
+
+    /* ══════════ LAYOUT ══════════ */
+    .main-wrapper { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; background: var(--white); border-bottom: 1px solid rgba(26,18,8,0.08); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; z-index: 100; flex-shrink: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .hamburger { display: none; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--dark); padding: 4px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--dark); line-height: 1.1; }
+    .breadcrumb-trail { font-size: 0.72rem; color: var(--gray); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .notif-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--gray-light); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; position: relative; transition: all 0.2s ease; }
+    .notif-btn:hover { background: var(--primary-light); }
+    .notif-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; background: var(--primary); border-radius: 50%; border: 1.5px solid var(--white); }
+    .topbar-user { width: 36px; height: 36px; background: var(--dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem; color: var(--white); cursor: pointer; }
+    .page-content { padding: 28px 32px; flex: 1; }
+
+    /* ══════════ PAGE HEADER ══════════ */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .ph-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--dark); }
+    .ph-sub { font-size: 0.82rem; color: var(--gray); margin-top: 2px; }
+    .btn-new-order {
+      background: var(--primary); color: white; border: none;
+      border-radius: 8px; padding: 10px 20px;
+      font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.875rem;
+      text-decoration: none; display: flex; align-items: center; gap: 6px;
+      transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    .btn-new-order:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(200,55,45,0.25); color: white; }
+
+    /* ══════════ FILTER BAR ══════════ */
+    .filter-bar {
+      background: var(--white); border-radius: 12px;
+      box-shadow: 0 3px 18px rgba(26,18,8,0.09);
+      border: 1px solid rgba(26,18,8,0.06);
+      padding: 16px 20px; margin-bottom: 20px;
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+      animation: fadeInUp 0.45s ease forwards; opacity: 0;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .filter-group { display: flex; align-items: center; gap: 8px; }
+    .filter-group label { font-size: 0.78rem; font-weight: 600; color: var(--gray); white-space: nowrap; }
+    .filter-group select, .filter-group input {
+      border: 1.5px solid rgba(26,18,8,0.13); border-radius: 7px;
+      padding: 8px 12px; font-family: 'DM Sans', sans-serif; font-size: 0.83rem;
+      background: var(--white); color: var(--dark); outline: none;
+      transition: all 0.22s ease; min-width: 130px;
+    }
+    .filter-group select:focus, .filter-group input:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,55,45,0.08);
+    }
+
+    .search-filter { flex: 1; min-width: 180px; position: relative; }
+    .search-filter input { width: 100%; padding-left: 34px; }
+    .search-filter .si { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; pointer-events: none; }
+
+    .status-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sp { border: 1.5px solid rgba(26,18,8,0.11); border-radius: 20px; padding: 6px 14px; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 500; color: var(--gray); background: transparent; cursor: pointer; transition: all 0.18s ease; }
+    .sp.active, .sp:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .sp[data-status="Pending"].active   { background: #FFF3CD; border-color: #856404; color: #856404; }
+    .sp[data-status="Preparing"].active { background: #FFE8CC; border-color: #7A3B00; color: #7A3B00; }
+    .sp[data-status="Served"].active    { background: #D4EDDA; border-color: #155724; color: #155724; }
+    .sp[data-status="Done"].active      { background: #D1ECF1; border-color: #0C5460; color: #0C5460; }
+    .sp[data-status="Cancelled"].active { background: #F8D7DA; border-color: #721C24; color: #721C24; }
+
+    /* ══════════ TABLE ══════════ */
+    .table-card {
+      background: var(--white); border-radius: 14px;
+      box-shadow: 0 3px 18px rgba(26,18,8,0.09);
+      border: 1px solid rgba(26,18,8,0.06); overflow: hidden;
+      animation: fadeInUp 0.45s ease 0.1s forwards; opacity: 0;
+    }
+    .table-meta { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid rgba(26,18,8,0.06); }
+    .table-count { font-size: 0.82rem; color: var(--gray); }
+    .table-count strong { color: var(--dark); }
+
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table thead th { background: var(--gray-light); text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.07em; font-weight: 600; color: var(--gray); padding: 11px 18px; white-space: nowrap; }
+    .data-table tbody td { padding: 14px 18px; border-bottom: 1px solid rgba(26,18,8,0.05); font-size: 0.875rem; color: var(--dark); vertical-align: middle; }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover td { background: var(--primary-light); }
+
+    .order-id { font-weight: 700; color: var(--dark); font-size: 0.9rem; }
+    .table-label { display: inline-flex; align-items: center; gap: 5px; background: var(--gray-light); border-radius: 20px; padding: 3px 10px; font-size: 0.78rem; font-weight: 600; color: var(--dark); }
+    .item-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+    .item-chip { background: var(--gray-light); border-radius: 20px; padding: 2px 8px; font-size: 0.72rem; color: var(--gray); }
+    .order-total { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--dark); font-size: 0.95rem; }
+    .waiter-tag { font-size: 0.8rem; color: var(--gray); }
+
+    .status-badge { border-radius: 20px; padding: 4px 12px; font-size: 0.73rem; font-weight: 600; display: inline-block; }
+    .badge-pending   { background: #FFF3CD; color: #856404; }
+    .badge-preparing { background: #FFE8CC; color: #7A3B00; }
+    .badge-served    { background: #D4EDDA; color: #155724; }
+    .badge-done      { background: #D1ECF1; color: #0C5460; }
+    .badge-cancelled { background: #F8D7DA; color: #721C24; }
+
+    .action-btns { display: flex; gap: 6px; }
+    .ab { border: 1.5px solid rgba(26,18,8,0.13); background: transparent; border-radius: 7px; padding: 5px 10px; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; color: var(--gray); }
+    .ab:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .ab.ab-cancel:hover { border-color: #721C24; color: #721C24; background: #F8D7DA; }
+
+    /* Pagination */
+    .pagination-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 22px; border-top: 1px solid rgba(26,18,8,0.06);
+    }
+    .pg-info { font-size: 0.8rem; color: var(--gray); }
+    .pg-btns { display: flex; gap: 4px; }
+    .pg-btn {
+      width: 32px; height: 32px; border: 1.5px solid rgba(26,18,8,0.12);
+      border-radius: 7px; background: transparent; font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gray); transition: all 0.18s ease;
+    }
+    .pg-btn:hover, .pg-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--gray);
+    }
+    .empty-state .es-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+    .empty-state .es-msg { font-size: 0.9rem; }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-250px); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .hamburger { display: block; }
+      .topbar { padding: 0 16px; }
+      .page-content { padding: 20px 16px; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .data-table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🍽️</div>
+    <div>
+      <div class="brand-name">BistroFlow</div>
+      <div class="brand-sub">Restaurant OS</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="home.html" class="nav-item"><span class="nav-icon">🏠</span><span>Home</span></a>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span><span>Dashboard</span></a>
+    <div class="nav-section">Orders</div>
+    <a href="order-form.html" class="nav-item"><span class="nav-icon">➕</span><span>New Order</span></a>
+    <a href="orders.html" class="nav-item active"><span class="nav-icon">🗒️</span><span>All Orders</span></a>
+    <div class="nav-section">Management</div>
+    <a href="menu.html" class="nav-item"><span class="nav-icon">🍽️</span><span>Menu Management</span></a>
+    <div class="nav-section">Account</div>
+    <a href="../index.html" class="nav-item"><span class="nav-icon">🚪</span><span>Logout</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="ua">A</div>
+    <div>
+      <div class="un">Alex Martinez</div>
+      <div class="ur">Admin</div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ── Main ── -->
+<div class="main-wrapper">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div>
+        <div class="page-title">Orders</div>
+        <div class="breadcrumb-trail">BistroFlow / Orders</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+      <div class="topbar-user">A</div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="page-header">
+      <div>
+        <div class="ph-title">All Orders</div>
+        <div class="ph-sub">Track, manage and update all restaurant orders in real time.</div>
+      </div>
+      <a href="order-form.html" class="btn-new-order">➕ New Order</a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="search-filter">
+        <span class="si">🔍</span>
+        <input type="text" id="searchInp" placeholder="Search by order ID or table…" oninput="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Table</label>
+        <select id="tableFilter" onchange="applyFilters()">
+          <option value="">All Tables</option>
+          <option>Table 1</option><option>Table 2</option><option>Table 3</option>
+          <option>Table 4</option><option>Table 5</option><option>Table 6</option>
+          <option>Table 7</option><option>Table 8</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Date</label>
+        <input type="date" id="dateFilter" onchange="applyFilters()">
+      </div>
+      <div class="status-pills" id="statusPills">
+        <button class="sp active" data-status="" onclick="setStatus(this)">All</button>
+        <button class="sp" data-status="Pending" onclick="setStatus(this)">Pending</button>
+        <button class="sp" data-status="Preparing" onclick="setStatus(this)">Preparing</button>
+        <button class="sp" data-status="Served" onclick="setStatus(this)">Served</button>
+        <button class="sp" data-status="Done" onclick="setStatus(this)">Done</button>
+        <button class="sp" data-status="Cancelled" onclick="setStatus(this)">Cancelled</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-meta">
+        <div class="table-count">Showing <strong id="countText">0</strong> orders</div>
+        <div style="font-size:0.78rem;color:var(--gray)">Last updated: 7:48 PM</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Table</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Waiter</th>
+              <th>Status</th>
+              <th>Time</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination-bar">
+        <div class="pg-info" id="pgInfo">Page 1 of 1</div>
+        <div class="pg-btns">
+          <button class="pg-btn" onclick="changePage(-1)">‹</button>
+          <button class="pg-btn active" id="pg1">1</button>
+          <button class="pg-btn" id="pg2">2</button>
+          <button class="pg-btn" onclick="changePage(1)">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const allOrders = [
+    { id:'#ORD-047', table:'Table 4', items:['🍕 Margherita','🥗 Caesar Salad','🍋 Lemonade'], total:27.20, waiter:'Sophie L.', status:'Pending',   time:'7:42 PM' },
+    { id:'#ORD-046', table:'Table 7', items:['🐟 Grilled Salmon','🍝 Pasta Carbonara','🍮 Panna Cotta','💧 Water','☕ Tiramisu'], total:89.50, waiter:'Marco R.', status:'Served', time:'7:35 PM' },
+    { id:'#ORD-045', table:'Table 2', items:['🍔 Classic Burger','🍟 Fries'], total:28.80, waiter:'Sophie L.', status:'Preparing', time:'7:28 PM' },
+    { id:'#ORD-044', table:'Table 12', items:['🍕 Margherita','🥗 Caesar Salad','🍫 Lava Cake','💧 Water'], total:63.40, waiter:'James K.', status:'Done', time:'7:18 PM' },
+    { id:'#ORD-043', table:'Table 1', items:['🐟 Grilled Salmon'], total:24.50, waiter:'Marco R.', status:'Served', time:'7:05 PM' },
+    { id:'#ORD-042', table:'Table 9', items:['🍔 Classic Burger','🍋 Lemonade','🍫 Lava Cake'], total:26.20, waiter:'James K.', status:'Pending', time:'6:58 PM' },
+    { id:'#ORD-041', table:'Table 3', items:['🍝 Pasta Carbonara','☕ Tiramisu'], total:25.70, waiter:'Sophie L.', status:'Done', time:'6:50 PM' },
+    { id:'#ORD-040', table:'Table 6', items:['🌟 Chef\'s Menu x2'], total:116.00, waiter:'Alex M.', status:'Served', time:'6:42 PM' },
+    { id:'#ORD-039', table:'Table 5', items:['🍕 Margherita x2','💧 Water x2'], total:31.40, waiter:'Marco R.', status:'Cancelled', time:'6:30 PM' },
+    { id:'#ORD-038', table:'Table 8', items:['🥩 Sunday Roast x3','🍮 Panna Cotta x2'], total:81.10, waiter:'James K.', status:'Done', time:'6:20 PM' },
+    { id:'#ORD-037', table:'Table 11', items:['🥗 Caesar Salad','🍔 Classic Burger'], total:24.00, waiter:'Sophie L.', status:'Done', time:'6:10 PM' },
+    { id:'#ORD-036', table:'Table 4', items:['🍕 Margherita','🐟 Grilled Salmon'], total:37.40, waiter:'Marco R.', status:'Done', time:'5:55 PM' },
+  ];
+
+  const PAGE_SIZE = 8;
+  let filtered = [...allOrders];
+  let currentPage = 1;
+  let statusFilter = '';
+
+  function badgeClass(status) {
+    return { Pending:'badge-pending', Preparing:'badge-preparing', Served:'badge-served', Done:'badge-done', Cancelled:'badge-cancelled' }[status] || '';
+  }
+
+  function renderTable() {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const slice = filtered.slice(start, start + PAGE_SIZE);
+    const tbody = document.getElementById('ordersBody');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="es-icon">🗒️</div><div class="es-msg">No orders found matching your filters.</div></div></td></tr>';
+      document.getElementById('countText').textContent = '0';
+      return;
+    }
+
+    tbody.innerHTML = slice.map(o => `
+      <tr>
+        <td><span class="order-id">${o.id}</span></td>
+        <td><span class="table-label">🪑 ${o.table}</span></td>
+        <td>
+          <div class="item-pills">
+            ${o.items.slice(0,2).map(i => `<span class="item-chip">${i}</span>`).join('')}
+            ${o.items.length > 2 ? `<span class="item-chip">+${o.items.length-2}</span>` : ''}
+          </div>
+        </td>
+        <td><span class="order-total">$${o.total.toFixed(2)}</span></td>
+        <td><span class="waiter-tag">👤 ${o.waiter}</span></td>
+        <td><span class="status-badge ${badgeClass(o.status)}">${o.status}</span></td>
+        <td style="color:var(--gray);font-size:0.82rem">${o.time}</td>
+        <td>
+          <div class="action-btns">
+            <button class="ab" onclick="updateStatus('${o.id}')">Update</button>
+            <button class="ab ab-cancel" onclick="cancelOrder('${o.id}')">Cancel</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    document.getElementById('countText').textContent = filtered.length;
+    const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+    document.getElementById('pgInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('searchInp').value.toLowerCase();
+    const t = document.getElementById('tableFilter').value;
+    filtered = allOrders.filter(o => {
+      const matchQ = !q || o.id.toLowerCase().includes(q) || o.table.toLowerCase().includes(q) || o.waiter.toLowerCase().includes(q);
+      const matchT = !t || o.table === t;
+      const matchS = !statusFilter || o.status === statusFilter;
+      return matchQ && matchT && matchS;
+    });
+    currentPage = 1;
+    renderTable();
+  }
+
+  function setStatus(el) {
+    document.querySelectorAll('.sp').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    statusFilter = el.dataset.status;
+    applyFilters();
+  }
+
+  function changePage(delta) {
+    const total = Math.ceil(filtered.length / PAGE_SIZE);
+    currentPage = Math.max(1, Math.min(total, currentPage + delta));
+    renderTable();
+  }
+
+  function updateStatus(id) {
+    const order = allOrders.find(o => o.id === id);
+    if (!order) return;
+    const flow = ['Pending','Preparing','Served','Done'];
+    const idx = flow.indexOf(order.status);
+    if (idx < flow.length - 1) {
+      order.status = flow[idx + 1];
+      applyFilters();
+    }
+  }
+
+  function cancelOrder(id) {
+    const order = allOrders.find(o => o.id === id);
+    if (order && order.status !== 'Done') {
+      order.status = 'Cancelled';
+      applyFilters();
+    }
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+
+  // Init date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('dateFilter').value = today;
+
+  renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BistroFlow — New Order</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary:       #C8372D;
+      --primary-dark:  #A02820;
+      --primary-light: #F5E8E7;
+      --accent:        #F4A72A;
+      --dark:          #1A1208;
+      --dark2:         #2D2010;
+      --gray:          #6B6560;
+      --gray-light:    #F2EDE8;
+      --white:         #FFFDF9;
+      --success:       #2D7A4F;
+      --sidebar-width: 250px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--gray-light); min-height: 100vh; }
+
+    /* ══════════ SIDEBAR ══════════ */
+    .sidebar { position: fixed; top: 0; left: 0; width: var(--sidebar-width); height: 100vh; background: var(--dark); display: flex; flex-direction: column; z-index: 200; transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+    .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+    .brand-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .brand-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--white); line-height: 1.1; }
+    .brand-sub  { font-size: 0.68rem; color: rgba(255,255,255,0.30); margin-top: 1px; }
+    .sidebar-nav { flex: 1; padding: 14px 10px; overflow-y: auto; scrollbar-width: none; }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+    .nav-section { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; color: rgba(255,255,255,0.22); padding: 14px 10px 4px; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: all 0.2s ease; margin-bottom: 1px; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: var(--white); text-decoration: none; }
+    .nav-item.active { background: var(--primary); color: var(--white); }
+    .nav-icon { font-size: 0.95rem; width: 20px; text-align: center; flex-shrink: 0; }
+    .sidebar-footer { padding: 16px 18px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .ua { width: 34px; height: 34px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: white; flex-shrink: 0; }
+    .un { font-size: 0.82rem; font-weight: 600; color: var(--white); line-height: 1.1; }
+    .ur { font-size: 0.68rem; color: rgba(255,255,255,0.35); margin-top: 1px; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 190; }
+    .sidebar-overlay.show { display: block; }
+
+    /* ══════════ LAYOUT ══════════ */
+    .main-wrapper { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; background: var(--white); border-bottom: 1px solid rgba(26,18,8,0.08); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; z-index: 100; flex-shrink: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .hamburger { display: none; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--dark); padding: 4px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--dark); line-height: 1.1; }
+    .breadcrumb-trail { font-size: 0.72rem; color: var(--gray); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .notif-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--gray-light); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; position: relative; transition: all 0.2s ease; }
+    .notif-btn:hover { background: var(--primary-light); }
+    .notif-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; background: var(--primary); border-radius: 50%; border: 1.5px solid var(--white); }
+    .topbar-user { width: 36px; height: 36px; background: var(--dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem; color: var(--white); cursor: pointer; }
+    .page-content { padding: 28px 32px; flex: 1; }
+
+    /* ══════════ SPLIT ORDER LAYOUT ══════════ */
+    .order-layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+
+    /* ── Left: item picker ── */
+    .picker-card {
+      background: var(--white); border-radius: 14px;
+      box-shadow: 0 3px 18px rgba(26,18,8,0.09);
+      border: 1px solid rgba(26,18,8,0.06); overflow: hidden;
+    }
+    .picker-header { padding: 20px 24px; border-bottom: 1px solid rgba(26,18,8,0.07); }
+    .picker-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 14px; }
+
+    .picker-controls { display: flex; gap: 10px; align-items: center; }
+    .search-wrap { flex: 1; position: relative; }
+    .search-wrap input {
+      width: 100%; border: 1.5px solid rgba(26,18,8,0.14);
+      border-radius: 8px; padding: 9px 14px 9px 38px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+      background: var(--white); color: var(--dark);
+      transition: all 0.25s ease; outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,55,45,0.08); }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; pointer-events: none; }
+
+    .cat-filter-sm { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .cf-pill { border: 1.5px solid rgba(26,18,8,0.1); border-radius: 20px; padding: 5px 14px; font-family: 'DM Sans', sans-serif; font-size: 0.77rem; font-weight: 500; color: var(--gray); background: transparent; cursor: pointer; transition: all 0.2s ease; }
+    .cf-pill.active, .cf-pill:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    .item-list { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-height: 480px; overflow-y: auto; scrollbar-width: thin; }
+
+    .item-pick-card {
+      border: 1.5px solid rgba(26,18,8,0.09); border-radius: 10px;
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer; transition: all 0.2s ease; background: var(--white);
+    }
+    .item-pick-card:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-1px); }
+    .item-pick-card.selected { border-color: var(--primary); background: var(--primary-light); }
+
+    .ipc-top { display: flex; align-items: center; gap: 10px; }
+    .ipc-emoji { font-size: 1.6rem; }
+    .ipc-info {}
+    .ipc-name { font-size: 0.85rem; font-weight: 600; color: var(--dark); line-height: 1.2; }
+    .ipc-cat { font-size: 0.68rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .ipc-bottom { display: flex; align-items: center; justify-content: space-between; }
+    .ipc-price { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: var(--dark); }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 24px; height: 24px; border: 1.5px solid rgba(26,18,8,0.15); border-radius: 50%; background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; cursor: pointer; font-weight: 700; color: var(--dark); transition: all 0.15s ease; line-height: 1; }
+    .qty-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .qty-val { font-size: 0.85rem; font-weight: 700; color: var(--dark); min-width: 16px; text-align: center; }
+
+    /* ── Right: Order Summary ── */
+    .summary-card {
+      background: var(--white); border-radius: 14px;
+      box-shadow: 0 3px 18px rgba(26,18,8,0.09);
+      border: 1px solid rgba(26,18,8,0.06);
+      position: sticky; top: 88px;
+    }
+    .summary-header { padding: 20px 22px; border-bottom: 1px solid rgba(26,18,8,0.06); }
+    .summary-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--dark); }
+
+    .order-meta { padding: 16px 22px; border-bottom: 1px solid rgba(26,18,8,0.06); display: flex; flex-direction: column; gap: 12px; }
+    .meta-field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--dark); margin-bottom: 5px; }
+    .meta-field select, .meta-field input {
+      width: 100%; border: 1.5px solid rgba(26,18,8,0.14); border-radius: 7px;
+      padding: 9px 12px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+      background: var(--white); color: var(--dark); outline: none;
+      transition: all 0.25s ease;
+    }
+    .meta-field select:focus, .meta-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,55,45,0.08); }
+    .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .order-items { padding: 12px 22px; min-height: 120px; max-height: 260px; overflow-y: auto; scrollbar-width: thin; }
+    .empty-order { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 0; color: var(--gray); font-size: 0.85rem; text-align: center; }
+    .empty-order .empty-icon { font-size: 2.5rem; margin-bottom: 8px; opacity: 0.4; }
+
+    .order-line { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(26,18,8,0.05); }
+    .order-line:last-child { border-bottom: none; }
+    .ol-emoji { font-size: 1.2rem; flex-shrink: 0; }
+    .ol-info { flex: 1; min-width: 0; }
+    .ol-name { font-size: 0.83rem; font-weight: 600; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ol-qty { font-size: 0.72rem; color: var(--gray); }
+    .ol-price { font-size: 0.85rem; font-weight: 700; color: var(--dark); flex-shrink: 0; }
+    .ol-remove { background: none; border: none; font-size: 0.9rem; cursor: pointer; color: var(--gray); padding: 2px 4px; border-radius: 4px; transition: all 0.15s ease; flex-shrink: 0; }
+    .ol-remove:hover { background: #F8D7DA; color: #721C24; }
+
+    .order-totals {
+      padding: 16px 22px; border-top: 1px solid rgba(26,18,8,0.06);
+    }
+    .total-line { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--gray); margin-bottom: 8px; }
+    .total-line.grand { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 0; margin-top: 10px; padding-top: 10px; border-top: 1.5px solid rgba(26,18,8,0.1); }
+    .total-line.grand span:last-child { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+
+    .order-actions { padding: 16px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .btn-submit {
+      width: 100%; background: var(--primary); color: white; border: none;
+      border-radius: 8px; padding: 13px; font-family: 'DM Sans', sans-serif;
+      font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    .btn-submit:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,55,45,0.28); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-clear { width: 100%; background: transparent; color: var(--gray); border: 1.5px solid rgba(26,18,8,0.13); border-radius: 8px; padding: 10px; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.875rem; cursor: pointer; transition: all 0.2s ease; }
+    .btn-clear:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+    /* Success toast */
+    .toast-success {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--success); color: white;
+      border-radius: 12px; padding: 14px 20px;
+      font-weight: 600; font-size: 0.9rem;
+      box-shadow: 0 6px 20px rgba(45,122,79,0.3);
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+      z-index: 300;
+    }
+    .toast-success.show { transform: translateY(0); opacity: 1; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .picker-card, .summary-card { animation: fadeInUp 0.45s ease forwards; }
+    .summary-card { animation-delay: 80ms; opacity: 0; }
+
+    @media (max-width: 1050px) { .order-layout { grid-template-columns: 1fr; } .summary-card { position: relative; top: 0; } }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-250px); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .hamburger { display: block; }
+      .topbar { padding: 0 16px; }
+      .page-content { padding: 20px 16px; }
+      .item-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🍽️</div>
+    <div>
+      <div class="brand-name">BistroFlow</div>
+      <div class="brand-sub">Restaurant OS</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="home.html" class="nav-item"><span class="nav-icon">🏠</span><span>Home</span></a>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span><span>Dashboard</span></a>
+    <div class="nav-section">Orders</div>
+    <a href="order-form.html" class="nav-item active"><span class="nav-icon">➕</span><span>New Order</span></a>
+    <a href="orders.html" class="nav-item"><span class="nav-icon">🗒️</span><span>All Orders</span></a>
+    <div class="nav-section">Management</div>
+    <a href="menu.html" class="nav-item"><span class="nav-icon">🍽️</span><span>Menu Management</span></a>
+    <div class="nav-section">Account</div>
+    <a href="../index.html" class="nav-item"><span class="nav-icon">🚪</span><span>Logout</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="ua">A</div>
+    <div>
+      <div class="un">Alex Martinez</div>
+      <div class="ur">Admin</div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ── Main ── -->
+<div class="main-wrapper">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div>
+        <div class="page-title">New Order</div>
+        <div class="breadcrumb-trail">BistroFlow / Orders / New</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+      <div class="topbar-user">A</div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="order-layout">
+      <!-- Item Picker -->
+      <div class="picker-card">
+        <div class="picker-header">
+          <div class="picker-title">Select Menu Items</div>
+          <div class="picker-controls">
+            <div class="search-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" placeholder="Search dishes…" oninput="filterItems()">
+            </div>
+          </div>
+          <div class="cat-filter-sm" id="catFilter">
+            <button class="cf-pill active" onclick="setCat(this,'all')">All</button>
+            <button class="cf-pill" onclick="setCat(this,'starters')">Starters</button>
+            <button class="cf-pill" onclick="setCat(this,'mains')">Mains</button>
+            <button class="cf-pill" onclick="setCat(this,'desserts')">Desserts</button>
+            <button class="cf-pill" onclick="setCat(this,'drinks')">Drinks</button>
+            <button class="cf-pill" onclick="setCat(this,'specials')">Specials</button>
+          </div>
+        </div>
+        <div class="item-list" id="itemList"></div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="summary-card">
+        <div class="summary-header">
+          <div class="summary-title">Order Summary</div>
+        </div>
+
+        <div class="order-meta">
+          <div class="meta-row">
+            <div class="meta-field">
+              <label>Table Number</label>
+              <select id="tableNo">
+                <option value="">Select table</option>
+                <option value="1">Table 1</option>
+                <option value="2">Table 2</option>
+                <option value="3">Table 3</option>
+                <option value="4">Table 4</option>
+                <option value="5">Table 5</option>
+                <option value="6">Table 6</option>
+                <option value="7">Table 7</option>
+                <option value="8">Table 8</option>
+                <option value="9">Table 9</option>
+                <option value="10">Table 10</option>
+                <option value="11">Table 11</option>
+                <option value="12">Table 12</option>
+                <option value="13">Table 13</option>
+                <option value="14">Table 14</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <label>Covers (Guests)</label>
+              <input type="number" id="covers" min="1" max="20" placeholder="e.g. 2">
+            </div>
+          </div>
+          <div class="meta-field">
+            <label>Special Instructions</label>
+            <input type="text" id="specialNote" placeholder="Allergies, preferences…">
+          </div>
+        </div>
+
+        <div class="order-items" id="orderItems">
+          <div class="empty-order">
+            <div class="empty-icon">🛒</div>
+            <div>No items added yet.<br>Select from the menu.</div>
+          </div>
+        </div>
+
+        <div class="order-totals">
+          <div class="total-line"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+          <div class="total-line"><span>Service (10%)</span><span id="service">$0.00</span></div>
+          <div class="total-line grand"><span>Total</span><span id="grandTotal">$0.00</span></div>
+        </div>
+
+        <div class="order-actions">
+          <button class="btn-submit" id="submitBtn" onclick="submitOrder()" disabled>Place Order →</button>
+          <button class="btn-clear" onclick="clearOrder()">Clear Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-success" id="toast">✓ Order placed successfully! Redirecting to Orders…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const menuItems = [
+    { id:1, name:'Caesar Salad',           emoji:'🥗', cat:'starters', price:9.80  },
+    { id:2, name:'Bruschetta al Pomodoro', emoji:'🍅', cat:'starters', price:7.90  },
+    { id:3, name:'Soup of the Day',        emoji:'🍲', cat:'starters', price:6.50  },
+    { id:4, name:'Margherita Pizza',       emoji:'🍕', cat:'mains',    price:12.90 },
+    { id:5, name:'Grilled Salmon',         emoji:'🐟', cat:'mains',    price:24.50 },
+    { id:6, name:'Classic Burger',         emoji:'🍔', cat:'mains',    price:14.20 },
+    { id:7, name:'Pasta Carbonara',        emoji:'🍝', cat:'mains',    price:16.80 },
+    { id:8, name:'Chocolate Lava Cake',    emoji:'🍫', cat:'desserts', price:7.50  },
+    { id:9, name:'Tiramisu',               emoji:'☕', cat:'desserts', price:8.90  },
+    { id:10,name:'Panna Cotta',            emoji:'🍮', cat:'desserts', price:6.80  },
+    { id:11,name:'Lemonade',               emoji:'🍋', cat:'drinks',   price:4.50  },
+    { id:12,name:'Sparkling Water',        emoji:'💧', cat:'drinks',   price:2.80  },
+    { id:13,name:'Chef\'s Tasting Menu',   emoji:'🌟', cat:'specials', price:58.00 },
+    { id:14,name:'Sunday Roast',           emoji:'🥩', cat:'specials', price:22.50 },
+  ];
+
+  let order = {}, currentCat = 'all', searchQuery = '';
+
+  function renderItems() {
+    let items = menuItems;
+    if (currentCat !== 'all') items = items.filter(i => i.cat === currentCat);
+    if (searchQuery) items = items.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()));
+
+    document.getElementById('itemList').innerHTML = items.map(item => `
+      <div class="item-pick-card ${order[item.id] ? 'selected' : ''}" onclick="addOne(${item.id})">
+        <div class="ipc-top">
+          <div class="ipc-emoji">${item.emoji}</div>
+          <div class="ipc-info">
+            <div class="ipc-name">${item.name}</div>
+            <div class="ipc-cat">${item.cat}</div>
+          </div>
+        </div>
+        <div class="ipc-bottom">
+          <div class="ipc-price">$${item.price.toFixed(2)}</div>
+          <div class="qty-ctrl" onclick="event.stopPropagation()">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+            <div class="qty-val">${order[item.id] || 0}</div>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addOne(id) {
+    order[id] = (order[id] || 0) + 1;
+    updateAll();
+  }
+
+  function changeQty(id, delta) {
+    order[id] = Math.max(0, (order[id] || 0) + delta);
+    if (order[id] === 0) delete order[id];
+    updateAll();
+  }
+
+  function removeItem(id) {
+    delete order[id];
+    updateAll();
+  }
+
+  function updateAll() {
+    renderItems();
+    renderSummary();
+  }
+
+  function renderSummary() {
+    const entries = Object.entries(order);
+    const el = document.getElementById('orderItems');
+
+    if (entries.length === 0) {
+      el.innerHTML = '<div class="empty-order"><div class="empty-icon">🛒</div><div>No items added yet.<br>Select from the menu.</div></div>';
+      updateTotals(0);
+      document.getElementById('submitBtn').disabled = true;
+      return;
+    }
+
+    let subtotal = 0;
+    el.innerHTML = entries.map(([id, qty]) => {
+      const item = menuItems.find(i => i.id === parseInt(id));
+      const lineTotal = item.price * qty;
+      subtotal += lineTotal;
+      return `
+        <div class="order-line">
+          <div class="ol-emoji">${item.emoji}</div>
+          <div class="ol-info">
+            <div class="ol-name">${item.name}</div>
+            <div class="ol-qty">×${qty} @ $${item.price.toFixed(2)}</div>
+          </div>
+          <div class="ol-price">$${lineTotal.toFixed(2)}</div>
+          <button class="ol-remove" onclick="removeItem(${id})" title="Remove">✕</button>
+        </div>
+      `;
+    }).join('');
+
+    updateTotals(subtotal);
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  function updateTotals(subtotal) {
+    const service = subtotal * 0.10;
+    const grand = subtotal + service;
+    document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('service').textContent = '$' + service.toFixed(2);
+    document.getElementById('grandTotal').textContent = '$' + grand.toFixed(2);
+  }
+
+  function clearOrder() {
+    order = {};
+    document.getElementById('tableNo').value = '';
+    document.getElementById('covers').value = '';
+    document.getElementById('specialNote').value = '';
+    updateAll();
+  }
+
+  function submitOrder() {
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Placing order…';
+    btn.disabled = true;
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => { window.location.href = 'orders.html'; }, 1800);
+  }
+
+  function setCat(el, cat) {
+    document.querySelectorAll('.cf-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    currentCat = cat;
+    renderItems();
+  }
+
+  function filterItems() {
+    searchQuery = document.getElementById('searchInput').value;
+    renderItems();
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+
+  renderItems();
+  renderSummary();
+</script>
+</body>
+</html>
